@@ -1,15 +1,23 @@
 import Link from "next/link"
 
-import { Hero } from "@/components/landing/hero"
+import { Closing } from "@/components/landing/closing"
+import { Faq } from "@/components/landing/faq"
+import { Footer } from "@/components/landing/footer"
+import { Make, ShowcaseStill } from "@/components/landing/make"
+import { OpenSource } from "@/components/landing/open-source"
+import { Reel } from "@/components/landing/reel"
+import { Steps } from "@/components/landing/steps"
+import { Studios } from "@/components/landing/studios"
 import { Logo } from "@/components/logo"
 import { ThemeToggle } from "@/components/theme"
 import { buttonVariants } from "@/components/ui/button"
 
 export default function LandingPage() {
   return (
-    // Clipped, so the lines around the lens never add a sideways scroll.
-    <div className="flex min-h-full shrink-0 flex-col overflow-x-clip">
-      <header className="relative z-10 mx-auto flex h-18 w-full max-w-page shrink-0 items-center justify-between gap-3 px-4 sm:px-6 lg:px-12">
+    // One gradient down the whole page, so the colour only ever changes slowly.
+    // Clipped, so nothing wide adds a sideways scroll.
+    <div className="relative flex min-h-full shrink-0 flex-col overflow-x-clip bg-[linear-gradient(var(--background),var(--background)_18%,var(--band)_40%,var(--background)_60%,var(--band)_80%,var(--background))]">
+      <header className="absolute inset-x-0 top-0 z-50 mx-auto flex h-18 max-w-page items-center justify-between gap-3 px-4 sm:px-6 lg:px-12">
         <Link href="/" className="rounded-md">
           <Logo intro className="max-sm:[&>span]:sr-only" />
         </Link>
@@ -25,16 +33,20 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <Hero />
-        <section aria-labelledby="make-title" className="mx-auto w-full max-w-page px-4 pt-6 pb-24 sm:px-6 lg:px-12">
-          <h2 id="make-title" className="font-display text-3xl/10">
-            What you can make
-          </h2>
-          <p className="mt-2 max-w-[60ch] text-muted-foreground">
-            Video from a prompt or an image, still images, and voiceovers from a script.
-          </p>
-        </section>
+        <Reel />
+        <div className="mx-auto w-full max-w-page">
+          <ShowcaseStill />
+          <Make />
+        </div>
+        <Studios />
+        <div className="mx-auto w-full max-w-page">
+          <Steps />
+          <OpenSource />
+          <Faq />
+        </div>
+        <Closing />
       </main>
+      <Footer />
     </div>
   )
 }

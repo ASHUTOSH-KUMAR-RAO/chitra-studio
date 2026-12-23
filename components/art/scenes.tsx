@@ -149,7 +149,8 @@ export function SceneStack({ index, className }: { index: number; className?: st
           index={at}
           className={cn(
             "absolute inset-0 size-full transition-opacity duration-700",
-            at !== index && "opacity-0",
+            // Hidden ones are neither painted nor moving.
+            at !== index && "invisible opacity-0 transition-[opacity,visibility] [&_*]:![animation-play-state:paused]",
             className
           )}
         />

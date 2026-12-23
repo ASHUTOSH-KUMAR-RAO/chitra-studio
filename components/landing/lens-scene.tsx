@@ -14,26 +14,65 @@ const RIDGES = 180
 const polar = (radius: number, angle: number) =>
   new THREE.Vector2(radius * Math.cos(angle), radius * Math.sin(angle))
 
-/** Aperture blades that tile the barrel and leave a seven-sided opening. */
-function useBlades() {
-  return useMemo(
-    () =>
-      Array.from({ length: BLADES }, (_, i) => {
-        const a = (i / BLADES) * Math.PI * 2
-        const b = ((i + 1) / BLADES) * Math.PI * 2
-        const points = [
-          polar(OPENING, a),
-          polar(OPENING, b),
-          polar(EDGE, b + SWIRL),
-          polar(EDGE, (a + b) / 2 + SWIRL),
-          polar(EDGE, a + SWIRL),
-        ]
-        return {
-          face: new THREE.ShapeGeometry(new THREE.Shape(points)),
-          outline: new THREE.BufferGeometry().setFromPoints(points),
-        }
-      }),
-    []
+const WIDEST = 1.19
+
+/** One aperture blade: they tile the barrel around a seven-sided opening. */
+function blade(index: number, opening: number) {
+  const a = (index / BLADES) * Math.PI * 2
+  const b = ((index + 1) / BLADES) * Math.PI * 2
+  const points = [
+    polar(opening, a),
+    polar(opening, b),
+    polar(EDGE, b + SWIRL),
+    polar(EDGE, (a + b) / 2 + SWIRL),
+    polar(EDGE, a + SWIRL),
+  ]
+  return {
+    face: new THREE.ShapeGeometry(new THREE.Shape(points)),
+    outline: new THREE.BufferGeometry().setFromPoints(points),
+  }
+}
+
+function Blades({ open }: { open: React.RefObject<number> }) {
+  const group = useRef<THREE.Group>(null)
+  const drawn = useRef(OPENING)
+  const resting = useMemo(() => Array.from({ length: BLADES }, (_, i) => blade(i, OPENING)), [])
+  const invalidate = useThree((state) => state.invalidate)
+
+  // The page sets how far it is open; scrolling asks for a new frame.
+  useEffect(() => {
+    const wake = () => invalidate()
+    window.addEventListener("scroll", wake, { passive: true })
+    return () => window.removeEventListener("scroll", wake)
+  }, [invalidate])
+
+  useFrame(() => {
+    const opening = OPENING + (WIDEST - OPENING) * open.current
+    if (Math.abs(opening - drawn.current) < 0.001) return
+    drawn.current = opening
+    group.current!.children.forEach((child, i) => {
+      const [face, outline] = child.children as [THREE.Mesh, THREE.LineLoop]
+      const next = blade(i, opening)
+      face.geometry.dispose()
+      outline.geometry.dispose()
+      face.geometry = next.face
+      outline.geometry = next.outline
+    })
+  })
+
+  return (
+    <group ref={group}>
+      {resting.map(({ face, outline }, i) => (
+        <group key={i} position-z={i * 0.002}>
+          <mesh geometry={face}>
+            <meshStandardMaterial color={i % 2 ? "#262626" : "#2e2e2e"} metalness={0.7} roughness={0.42} />
+          </mesh>
+          <lineLoop geometry={outline} position-z={0.001}>
+            <lineBasicMaterial color="#5a5a5a" />
+          </lineLoop>
+        </group>
+      ))}
+    </group>
   )
 }
 
@@ -68,10 +107,9 @@ function Ring({ radius, tube, z = 0, color, glow = 0 }: { radius: number; tube: 
   )
 }
 
-function Lens({ follow }: { follow: boolean }) {
+function Lens({ follow, open }: { follow: boolean; open: React.RefObject<number> }) {
   const group = useRef<THREE.Group>(null)
   const pointer = useRef({ x: 0, y: 0 })
-  const blades = useBlades()
   const invalidate = useThree((state) => state.invalidate)
 
   useEffect(() => {
@@ -87,8 +125,9 @@ function Lens({ follow }: { follow: boolean }) {
 
   useFrame(() => {
     const lens = group.current!
-    const y = pointer.current.x * 0.14 - lens.rotation.y
-    const x = pointer.current.y * 0.1 - lens.rotation.x
+    const flat = 1 - open.current
+    const y = pointer.current.x * 0.14 * flat - lens.rotation.y
+    const x = pointer.current.y * 0.1 * flat - lens.rotation.x
     lens.rotation.y += y * 0.06
     lens.rotation.x += x * 0.06
     // Keep drawing only until the tilt settles.
@@ -102,16 +141,7 @@ function Lens({ follow }: { follow: boolean }) {
         <ringGeometry args={[1.18, 1.48, 96]} />
         <meshBasicMaterial color="#141414" />
       </mesh>
-      {blades.map(({ face, outline }, i) => (
-        <group key={i} position-z={i * 0.002}>
-          <mesh geometry={face}>
-            <meshStandardMaterial color={i % 2 ? "#262626" : "#2e2e2e"} metalness={0.7} roughness={0.42} />
-          </mesh>
-          <lineLoop geometry={outline} position-z={0.001}>
-            <lineBasicMaterial color="#5a5a5a" />
-          </lineLoop>
-        </group>
-      ))}
+      <Blades open={open} />
       <Ring radius={1.24} tube={0.07} z={0.04} color="#1b1b1b" />
       <Ring radius={1.34} tube={0.016} z={0.09} color="#f09a66" glow={0.35} />
       <Ring radius={1.43} tube={0.065} color="#2a2a2a" />
@@ -131,7 +161,15 @@ function Lens({ follow }: { follow: boolean }) {
 }
 
 /** The landing page's one 3D moment. Loaded only on devices that can carry it. */
-export default function LensScene({ follow, onReady }: { follow: boolean; onReady: () => void }) {
+export default function LensScene({
+  follow,
+  open,
+  onReady,
+}: {
+  follow: boolean
+  open: React.RefObject<number>
+  onReady: () => void
+}) {
   return (
     <Canvas
       flat
@@ -145,7 +183,7 @@ export default function LensScene({ follow, onReady }: { follow: boolean; onRead
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 4, 5]} intensity={2.4} />
       <directionalLight position={[-4, -3, 3]} intensity={1.4} color="#f09a66" />
-      <Lens follow={follow} />
+      <Lens follow={follow} open={open} />
     </Canvas>
   )
 }

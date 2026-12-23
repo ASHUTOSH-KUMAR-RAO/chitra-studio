@@ -84,6 +84,8 @@
   --soft: #24443e;
   --border: #6b8d84;
   --destructive: #a1261b;
+  /* The landing page drifts toward this and back. */
+  --band: #ebf6f0;
 }
 
 :root.dark {
@@ -104,6 +106,7 @@
   --soft: #c2dcd3;
   --border: #547c74;
   --destructive: #ff8a80;
+  --band: #0a2c28;
 }
 
 /* Roles that follow from the ones above in both themes. */

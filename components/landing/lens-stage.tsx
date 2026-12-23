@@ -24,7 +24,17 @@ function canRender3d() {
  * The lens itself, open in the middle. A still paints first; where the device
  * can carry it, the live 3D lens loads afterwards and takes its place.
  */
-export function LensStage({ follow }: { follow: boolean }) {
+export function LensStage({
+  follow,
+  open,
+  onLive,
+}: {
+  follow: boolean
+  /** 0 as it rests, 1 wide open. Read on every frame it draws. */
+  open: React.RefObject<number>
+  /** The live lens has taken over from the still. */
+  onLive: () => void
+}) {
   const [load, setLoad] = useState(false)
   const [ready, setReady] = useState(false)
 
@@ -55,7 +65,14 @@ export function LensStage({ follow }: { follow: boolean }) {
       />
       {load && (
         <div className={cn("absolute inset-0 opacity-0 transition-opacity duration-500", ready && "opacity-100")}>
-          <LensScene follow={follow} onReady={() => setReady(true)} />
+          <LensScene
+            follow={follow}
+            open={open}
+            onReady={() => {
+              setReady(true)
+              onLive()
+            }}
+          />
         </div>
       )}
     </>

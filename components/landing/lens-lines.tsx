@@ -12,6 +12,8 @@ type LensLinesProps = {
   radius?: number
   /** The element the lens sits on. Without one it sits in the middle. */
   anchor?: React.RefObject<HTMLElement | null>
+  /** The bend flattens into straight lines as the end of the page arrives. */
+  straighten?: boolean
   /** One frame: no cursor or scroll response. */
   still?: boolean
   paused?: boolean
@@ -23,7 +25,7 @@ type LensLinesProps = {
  * lens drifts toward the cursor, on touch it moves with the scroll, and it only
  * draws while it is moving. Colours come from `--lens-line` and `--lens-accent`.
  */
-export function LensLines({ radius = 0.4, anchor, still = false, paused = false, className }: LensLinesProps) {
+export function LensLines({ radius = 0.4, anchor, straighten = false, still = false, paused = false, className }: LensLinesProps) {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -54,27 +56,34 @@ export function LensLines({ radius = 0.4, anchor, still = false, paused = false,
       const cx = base.x + at.x
       const cy = base.y + at.y
       const r = size * radius
+      let magnify = MAGNIFY
+      if (straighten) {
+        const left = document.documentElement.scrollHeight - window.scrollY - window.innerHeight
+        magnify = reduced ? 0 : MAGNIFY * Math.min(1, left / 500)
+      }
       const lines = new Path2D()
       for (let y = SPACING / 2; y < height; y += SPACING) {
         for (let x = 0; x <= width + 6; x += 6) {
           const d = ((x - cx) ** 2 + (y - cy) ** 2) / r ** 2
-          const bent = d < 1 ? cy + (y - cy) * (1 + MAGNIFY * (1 - d) ** 2) : y
-          if (x === 0) lines.moveTo(x, bent)
-          else lines.lineTo(x, bent)
+          const to = d < 1 ? cy + (y - cy) * (1 + magnify * (1 - d) ** 2) : y
+          if (x === 0) lines.moveTo(x, to)
+          else lines.lineTo(x, to)
         }
       }
 
       context!.clearRect(0, 0, width, height)
       context!.lineWidth = 1
-      // Outside the lens in the border colour, inside it in the accent.
+      // Outside the lens in the border colour, inside it in the accent, which
+      // goes with the bend: straight lines are all one colour.
+      const bent = magnify > 0.02
       for (const inside of [false, true]) {
         const clip = new Path2D()
         clip.arc(cx, cy, r, 0, Math.PI * 2)
         if (!inside) clip.rect(0, 0, width, height)
         context!.save()
         context!.clip(clip, "evenodd")
-        context!.strokeStyle = style.getPropertyValue(inside ? "--lens-accent" : "--lens-line")
-        context!.globalAlpha = inside ? 0.5 : 0.35
+        context!.strokeStyle = style.getPropertyValue(inside && bent ? "--lens-accent" : "--lens-line")
+        context!.globalAlpha = inside && bent ? 0.5 : 0.35
         context!.stroke(lines)
         context!.restore()
       }
@@ -123,11 +132,13 @@ export function LensLines({ radius = 0.4, anchor, still = false, paused = false,
       if (visible) wake()
     })
     sight.observe(canvas)
-    // A theme change swaps the colours.
-    const theme = new MutationObserver(draw)
+    // A theme change swaps the colours. Lines off screen redraw when they come back.
+    const theme = new MutationObserver(wake)
     theme.observe(document.documentElement, { attributeFilter: ["class"] })
 
-    if (!still && !reduced && !paused) {
+    // The footer's lines follow the scroll itself, not the pointer.
+    if (straighten && !reduced) window.addEventListener("scroll", wake, { passive: true })
+    else if (!still && !reduced && !paused) {
       if (fine) window.addEventListener("pointermove", onPointer, { passive: true })
       else window.addEventListener("scroll", onScroll, { passive: true })
     }
@@ -139,8 +150,9 @@ export function LensLines({ radius = 0.4, anchor, still = false, paused = false,
       theme.disconnect()
       window.removeEventListener("pointermove", onPointer)
       window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("scroll", wake)
     }
-  }, [radius, anchor, still, paused])
+  }, [radius, anchor, straighten, still, paused])
 
   return (
     <canvas
