@@ -38,7 +38,7 @@ export default function CreateVideoPage() {
         <div className="flex flex-col gap-9 px-5 pt-8 pb-8 xl:px-12 xl:pt-12 xl:pb-12">
           <div className="flex flex-col gap-2.5">
             <h1 className="text-xl/7 font-semibold">
-              Make videos in one click
+              Make a video from a prompt or an image
             </h1>
             <p className="text-sm/5 text-muted-foreground">
               Camera presets for every move, {VIDEO_MODELS.length} video models,

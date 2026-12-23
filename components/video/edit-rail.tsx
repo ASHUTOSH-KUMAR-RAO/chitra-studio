@@ -211,7 +211,14 @@ export function EditRail() {
         ))}
       </ToggleGroup>
 
-      <GenerateButton settings={settings} />
+      <GenerateButton
+        settings={settings}
+        missing={
+          clip
+            ? "Add a prompt or an image to generate"
+            : "Add a reference video to generate"
+        }
+      />
     </Rail>
   )
 }

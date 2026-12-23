@@ -8,8 +8,10 @@ const SPACING = 16
 const MAGNIFY = 0.4
 
 type LensLinesProps = {
-  /** Lens radius as a share of the shorter side. */
+  /** Lens radius: a share of the anchor's width, or of the shorter side. */
   radius?: number
+  /** The element the lens sits on. Without one it sits in the middle. */
+  anchor?: React.RefObject<HTMLElement | null>
   /** One frame: no cursor or scroll response. */
   still?: boolean
   paused?: boolean
@@ -21,7 +23,7 @@ type LensLinesProps = {
  * lens drifts toward the cursor, on touch it moves with the scroll, and it only
  * draws while it is moving. Colours come from `--lens-line` and `--lens-accent`.
  */
-export function LensLines({ radius = 0.4, still = false, paused = false, className }: LensLinesProps) {
+export function LensLines({ radius = 0.4, anchor, still = false, paused = false, className }: LensLinesProps) {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -41,9 +43,17 @@ export function LensLines({ radius = 0.4, still = false, paused = false, classNa
 
     function draw() {
       const style = getComputedStyle(canvas!)
-      const cx = width / 2 + at.x
-      const cy = height / 2 + at.y
-      const r = Math.min(width, height) * radius
+      let base = { x: width / 2, y: height / 2 }
+      let size = Math.min(width, height)
+      if (anchor?.current) {
+        const box = anchor.current.getBoundingClientRect()
+        const own = canvas!.getBoundingClientRect()
+        base = { x: box.left - own.left + box.width / 2, y: box.top - own.top + box.height / 2 }
+        size = box.width
+      }
+      const cx = base.x + at.x
+      const cy = base.y + at.y
+      const r = size * radius
       const lines = new Path2D()
       for (let y = SPACING / 2; y < height; y += SPACING) {
         for (let x = 0; x <= width + 6; x += 6) {
@@ -130,14 +140,14 @@ export function LensLines({ radius = 0.4, still = false, paused = false, classNa
       window.removeEventListener("pointermove", onPointer)
       window.removeEventListener("scroll", onScroll)
     }
-  }, [radius, still, paused])
+  }, [radius, anchor, still, paused])
 
   return (
     <canvas
       ref={ref}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none mask-radial-from-40% mask-radial-to-72% [--lens-accent:var(--primary)] [--lens-line:var(--border)]",
+        "pointer-events-none [--lens-accent:var(--primary)] [--lens-line:var(--border)]",
         className
       )}
     />

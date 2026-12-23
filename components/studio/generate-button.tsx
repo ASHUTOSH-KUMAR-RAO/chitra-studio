@@ -4,7 +4,6 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
-import { Digits } from "@/components/ui/digits"
 import { Spinner } from "@/components/ui/spinner"
 import { formatUsd } from "@/lib/catalog"
 import { estimateUsd, type GenerationSettings } from "@/lib/generation"
@@ -19,6 +18,8 @@ type GenerateButtonProps = {
   /** Estimated cost in USD to show while `settings` is still incomplete. */
   estimate?: number
   onStarted?: () => void
+  /** What to add before it can start, shown while `settings` is null. */
+  missing?: string
   /** Stacks the button, for the tall button in the image bar. */
   tall?: boolean
   /** A shorter button, for a button that sits in a toolbar. */
@@ -34,6 +35,7 @@ export function GenerateButton({
   settings,
   estimate,
   onStarted,
+  missing,
   tall = false,
   inline = false,
   className,
@@ -80,6 +82,8 @@ export function GenerateButton({
         disabled={isPending || starting || !settings}
         className={cn(
           "mb-0.75 shrink-0 text-[15px] font-semibold shadow-[0_3px_0_var(--color-primary-shadow)]",
+          // A neutral surface, so it reads as not ready rather than faded.
+          "disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none",
           tall
             ? "rounded-[14px] max-sm:h-12 max-sm:gap-2.5 sm:h-auto sm:flex-1 sm:flex-col sm:gap-1"
             : cn("h-12 gap-2.5 rounded-[12px]", inline && "h-10.5 px-5.5")
@@ -95,9 +99,12 @@ export function GenerateButton({
         )}
       </Button>
 
+      {!settings && missing && (
+        <p className="text-center text-xs/4.5 text-foreground">{missing}</p>
+      )}
       {cost !== undefined && (
         <p className="text-center text-xs/4.5 text-muted-foreground">
-          Estimated cost: <Digits>{formatUsd(cost)}</Digits>
+          Estimated cost: {formatUsd(cost)}
         </p>
       )}
       {error && (

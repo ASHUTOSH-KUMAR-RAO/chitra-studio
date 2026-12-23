@@ -44,7 +44,7 @@ export function PresetCard({
         <PresetArt slug={preset.slug} className="absolute inset-0 size-full" />
       )}
       {/* Darkens the bottom of the artwork so the name stays readable. */}
-      <span className="absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-b from-transparent to-black/85" />
+      <span className="absolute inset-x-0 bottom-0 h-[42%] bg-linear-to-b from-transparent to-black/85" />
       <span className="relative flex flex-col gap-0.5 text-media-foreground">
         <span
           className={cn(

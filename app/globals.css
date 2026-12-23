@@ -174,7 +174,32 @@
   animation: blink 3s ease-in-out infinite;
 }
 
+/* Placeholder footage (components/art/scenes.tsx). */
+@keyframes scene-drift {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(10px); }
+}
+@keyframes scene-rain {
+  from { transform: translate(6px, -20px); }
+  to { transform: translate(-6px, 20px); }
+}
+@keyframes scene-beam {
+  from { opacity: 0.08; }
+  to { opacity: 0.32; }
+}
+.scene-drift { animation: scene-drift 7s ease-in-out infinite alternate; }
+.scene-rain { animation: scene-rain 0.5s linear infinite; }
+.scene-beam { animation: scene-beam 2.6s ease-in-out infinite alternate; }
+/* Art in the studio and in lists stands still. */
+svg:not([data-live] svg) :is(.scene-drift, .scene-rain, .scene-beam),
+[data-paused] :is(.scene-drift, .scene-rain, .scene-beam) {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .scene-drift,
+  .scene-rain,
+  .scene-beam,
   .pull-focus,
   .blink {
     animation: none;
