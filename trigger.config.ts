@@ -1,7 +1,8 @@
 import { defineConfig } from "@trigger.dev/sdk";
 
 export default defineConfig({
-  project: "proj_qazfniqlmbbprkubfrfi",
+  // Read from .env.local by `trigger dev`, and from the shell or .env files on deploy.
+  project: process.env.TRIGGER_PROJECT_REF!,
   dirs: ["./src/trigger"],
   // Max compute time per run, in seconds.
   maxDuration: 3600,

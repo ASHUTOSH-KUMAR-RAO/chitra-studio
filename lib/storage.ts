@@ -9,7 +9,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 
 let client: S3Client | undefined
 
-/** The Railway bucket, an S3-compatible store. Credentials come from AWS_* env. */
+/** Any S3-compatible bucket. Credentials come from AWS_* env. */
 function getClient() {
   return (client ??= new S3Client({
     endpoint: process.env.AWS_ENDPOINT_URL,

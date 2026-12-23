@@ -16,7 +16,6 @@ Direct a scene, make a portrait talk or turn a product photo into a video ad.
 [![Trigger.dev](https://img.shields.io/badge/Trigger.dev-121317?style=for-the-badge&labelColor=121317&color=41FF54)](https://cwa.run/trigger-3)
 [![Greptile](https://img.shields.io/badge/Greptile-0B0B0B?style=for-the-badge)](https://cwa.run/greptile)
 [![Firecrawl](https://img.shields.io/badge/Firecrawl-FF4C00?style=for-the-badge)](https://cwa.run/firecrawl)
-[![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white)](https://cwa.run/sentry)
 [![Railway](https://img.shields.io/badge/Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://cwa.run/railway)
 
 <sub>I may earn referral rewards through the Railway link.</sub>
@@ -55,7 +54,7 @@ This app was built with Claude Code, starting with the screens in [this Paper fi
 
 ## 🚀 Getting started
 
-Use Node.js 22 LTS and npm.
+You need Node.js 22.12 or later, npm and Docker.
 
 ```sh
 git clone https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio.git
@@ -65,43 +64,23 @@ npm ci
 
 ### 1. Set up your services
 
+- **File storage** — Create a private S3-compatible bucket, such as Cloudflare R2.
+- **Trigger.dev** — Create a project and copy its project reference and development key.
+- **AI Gateway** — Create a Vercel AI Gateway key. Generating media costs real money.
 - **Google sign-in (optional)** — Create an OAuth client with the redirect URI `http://localhost:3000/api/auth/callback/google`.
-- **Railway** — Create a PostgreSQL database and a private S3-compatible bucket. Use a database URL reachable from your machine and your worker.
-- **Trigger.dev** — Create a project and replace the `project` value in [trigger.config.ts](trigger.config.ts) with your project reference.
-- **AI Gateway** — Create a Vercel AI Gateway key. Generating media incurs real costs.
 
 ### 2. Configure the environment
 
-Create `.env.local` in the project root and fill in your own values.
+Copy [.env.example](.env.example) to `.env.local` and fill in your values. The database URLs already match the local database.
 
-```dotenv
-# Better Auth. Sign-up is off unless ALLOW_SIGNUP=true.
-BETTER_AUTH_SECRET=
-BETTER_AUTH_URL=http://localhost:3000
-ALLOW_SIGNUP=false
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
+- `BETTER_AUTH_SECRET`: at least 32 random characters, for example from `openssl rand -base64 32`.
+- `ALLOW_SIGNUP`: set to `true` to create your account, then set it back to `false`.
+- R2: set `AWS_ENDPOINT_URL` to `https://<account-id>.r2.cloudflarestorage.com` and `AWS_DEFAULT_REGION` to `auto`.
 
-# PostgreSQL and bucket storage
-DATABASE_URL=
-AWS_ENDPOINT_URL=
-AWS_DEFAULT_REGION=auto
-AWS_S3_BUCKET_NAME=
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-
-# Trigger.dev and AI Gateway
-TRIGGER_SECRET_KEY=
-AI_GATEWAY_API_KEY=
-```
-
-Use the Trigger.dev development key locally. The worker also needs access to `DATABASE_URL`, the `AWS_*` variables and `AI_GATEWAY_API_KEY`. Configure them in Trigger.dev for deployed runs.
-
-### 3. Start the app and worker
-
-Apply the migrations and start Next.js.
+### 3. Start the database, app and worker
 
 ```sh
+docker compose up -d --wait
 npm run db:migrate
 npm run dev
 ```
@@ -112,19 +91,36 @@ In a second terminal, start the Trigger.dev worker from the same directory.
 npx trigger.dev@4.9.3 dev --env-file .env.local
 ```
 
-Open [localhost:3000](http://localhost:3000), set `ALLOW_SIGNUP=true` and create your account. Generate a clip from the Video tab and follow the run in Trigger.dev.
+Open [localhost:3000](http://localhost:3000) and sign up.
+
+### Checks
+
+The tests need the local database, and only ever use `chitra_test`. Migrate it once before the first run.
+
+```sh
+DATABASE_URL=postgresql://chitra:chitra_local_only@127.0.0.1:5440/chitra_test npm run db:migrate
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+In PowerShell, set the variable first with `$env:DATABASE_URL = "..."`, then remove it with `Remove-Item Env:DATABASE_URL`.
 
 ## 🚢 Deployment
 
-- Deploy the web app and the Trigger.dev tasks separately. Use the production Trigger.dev key on the web server and run the migrations against your production database.
-- For a Neon production database, choose PostgreSQL 17, the same major version as local development.
-- For optional error reports, set `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` on the web server and in Trigger.dev. In your PostHog project, turn on "Discard client IP data". Error messages are never sent.
+- **Database:** create a Neon database with PostgreSQL 17, the same major version as local development. Set `DATABASE_URL` and run `npm run db:migrate` against it.
+- **Web app:** set the variables from `.env.example` on your host, with your public address in `BETTER_AUTH_URL` and the production Trigger.dev key.
+- **Worker:** run `npx trigger.dev@4.9.3 deploy` with `TRIGGER_PROJECT_REF` set. In Trigger.dev, set `DATABASE_URL`, the `AWS_*` variables, `AI_GATEWAY_API_KEY` and, if used, the PostHog variables.
+- **Error reports (optional):** set `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST`. In your PostHog project, turn on "Discard client IP data". Error messages are never sent.
 
 ## ⚠️ Before launch
 
 - **Client IP for rate limits.** Limits are counted per IP from the `x-forwarded-for` header, which a client can fake. Run the app behind a reverse proxy that overwrites it.
 - **No email verification.** Anyone can sign up with any email address while sign-up is open.
 - **No password reset.** A user who forgets their password cannot get back in.
+- **No limit on generations.** Every signed-in user spends your AI Gateway credit.
+- **Large uploads.** Files up to 100 MB pass through the web server. Hosts with a small request limit, such as Vercel (4.5 MB), will reject them.
 
 ## 📄 License
 
