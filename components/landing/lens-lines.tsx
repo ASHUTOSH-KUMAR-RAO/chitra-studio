@@ -43,6 +43,10 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, drift = fa
     let height = 0
     /** Offset of the lens from the centre, now and where it is heading. */
     const at = { x: 0, y: 0 }
+    /** Where the lens rests and its size, measured when the canvas resizes. */
+    let base = { x: 0, y: 0 }
+    let size = 0
+    let scrolled = -Infinity
     const to = { x: 0, y: 0 }
     const drifting = drift && !reduced && !paused && !still
     /** Seconds of drift so far; it stays where it was while paused. */
@@ -51,14 +55,6 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, drift = fa
 
     function draw() {
       const style = getComputedStyle(canvas!)
-      let base = { x: width / 2, y: height / 2 }
-      let size = Math.min(width, height)
-      if (anchor?.current) {
-        const box = anchor.current.getBoundingClientRect()
-        const own = canvas!.getBoundingClientRect()
-        base = { x: box.left - own.left + box.width / 2, y: box.top - own.top + box.height / 2 }
-        size = box.width
-      }
       const cx = base.x + at.x + (drifting ? Math.sin(time * 0.7) * 7 : 0)
       const cy = base.y + at.y + (drifting ? Math.sin(time * 1.1) * 9 : 0)
       const r = size * radius
@@ -68,13 +64,19 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, drift = fa
         magnify = reduced ? 0 : MAGNIFY * Math.min(1, left / 500)
       }
       const lines = new Path2D()
-      for (let y = SPACING / 2; y < height; y += SPACING) {
-        for (let x = 0; x <= width + 6; x += 6) {
+      // The footer's lines keep step with the page texture around them.
+      const top = straighten ? canvas!.getBoundingClientRect().top : 0
+      const first = (((SPACING / 2 - top) % SPACING) + SPACING) % SPACING
+      for (let y = first; y < height; y += SPACING) {
+        // Only the stretch across the lens bends; the rest is one straight run.
+        const from = Math.abs(y - cy) < r ? Math.max(0, cx - r) : width
+        const until = Math.min(width, cx + r + 6)
+        lines.moveTo(0, y)
+        for (let x = from; x < until; x += 6) {
           const d = ((x - cx) ** 2 + (y - cy) ** 2) / r ** 2
-          const to = d < 1 ? cy + (y - cy) * (1 + magnify * (1 - d) ** 2) : y
-          if (x === 0) lines.moveTo(x, to)
-          else lines.lineTo(x, to)
+          lines.lineTo(x, d < 1 ? cy + (y - cy) * (1 + magnify * (1 - d) ** 2) : y)
         }
+        lines.lineTo(width, y)
       }
 
       context!.clearRect(0, 0, width, height)
@@ -98,9 +100,10 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, drift = fa
     function step(now: number) {
       frame = 0
       const moving = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.4
-      // Drift alone needs only 30 frames a second, and none once faded out.
+      // Drift alone needs only 30 frames a second, and none once faded out or
+      // while the page scrolls, when a few pixels of drift cannot be seen.
       const faded = canvas!.parentElement?.style.opacity === "0"
-      if (moving || (!faded && now - last > 32)) {
+      if (moving || (!faded && now - last > 32 && !(drifting && now - scrolled < 150))) {
         time += Math.min(0.1, (now - last) / 1000)
         last = now
         at.x += (to.x - at.x) * 0.06
@@ -128,18 +131,30 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, drift = fa
       wake()
     }
 
+    const onPageScroll = () => {
+      scrolled = performance.now()
+    }
+
     function resize() {
-      const scale = window.devicePixelRatio || 1
+      const scale = Math.min(window.devicePixelRatio || 1, 1.5)
       width = canvas!.clientWidth
       height = canvas!.clientHeight
       canvas!.width = width * scale
       canvas!.height = height * scale
       context!.setTransform(scale, 0, 0, scale, 0, 0)
+      base = { x: width / 2, y: height / 2 }
+      size = Math.min(width, height)
+      if (anchor?.current) {
+        const box = anchor.current.getBoundingClientRect()
+        const own = canvas!.getBoundingClientRect()
+        base = { x: box.left - own.left + box.width / 2, y: box.top - own.top + box.height / 2 }
+        size = box.width
+      }
       draw()
     }
 
-    const size = new ResizeObserver(resize)
-    size.observe(canvas)
+    const resized = new ResizeObserver(resize)
+    resized.observe(canvas)
     const sight = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (visible) wake()
@@ -149,6 +164,7 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, drift = fa
     const theme = new MutationObserver(wake)
     theme.observe(document.documentElement, { attributeFilter: ["class"] })
 
+    if (drifting) window.addEventListener("scroll", onPageScroll, { passive: true })
     // The footer's lines follow the scroll itself, not the pointer.
     if (straighten && !reduced) window.addEventListener("scroll", wake, { passive: true })
     else if (!still && !reduced && !paused) {
@@ -158,11 +174,12 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, drift = fa
 
     return () => {
       cancelAnimationFrame(frame)
-      size.disconnect()
+      resized.disconnect()
       sight.disconnect()
       theme.disconnect()
       window.removeEventListener("pointermove", onPointer)
       window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("scroll", onPageScroll)
       window.removeEventListener("scroll", wake)
     }
   }, [radius, anchor, straighten, drift, still, paused])

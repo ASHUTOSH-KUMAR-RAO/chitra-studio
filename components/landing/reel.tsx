@@ -8,7 +8,7 @@ import { LensStage } from "@/components/landing/lens-stage"
 import { Link } from "@/components/landing/link"
 import { FRAMES } from "@/components/landing/make"
 import { Photo } from "@/components/landing/photo"
-import { usePromptCycle } from "@/components/landing/use-prompt-cycle"
+import { PromptLine } from "@/components/landing/use-prompt-cycle"
 import { lerp, span, useScrollFrame } from "@/components/landing/use-scroll-frame"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { HERO } from "@/lib/media"
@@ -79,7 +79,7 @@ export function Reel() {
   const [atTop, setAtTop] = useState(true)
   const [visible, setVisible] = useState(true)
   const [paused, setPaused] = useState(false)
-  const { index, text } = usePromptCycle(atTop && visible && !paused)
+  const [index, setIndex] = useState(0)
 
   const draw = useCallback(() => {
     const stage = pin.current!
@@ -110,7 +110,8 @@ export function Reel() {
     const from = size * (live.current && wide ? 0.349 : 0.19)
     // The footage is a square that always reaches past its round window, so
     // the window never shows a straight edge while it grows.
-    const side = scene.current!.offsetWidth
+    // As wide as SQUARE: the stage's longer side.
+    const side = Math.max(width, height)
     const to = Math.hypot(width, height) / 2
     const radius = grown > 0 ? lerp(from, to, grown) : size * 0.35
     const x = lerp(cx, width / 2, grown)
@@ -155,6 +156,7 @@ export function Reel() {
         transform: `translate(${x + w / 2 - end.x - end.w / 2}px, ${y + h / 2 - end.y - end.h / 2}px) scale(${Math.max(w / end.w, h / end.h)})`,
       })
       // Laid out just before it shows, so its photo has arrived.
+      frame.style.visibility = parted > 0 ? "visible" : "hidden"
       frame.style.contentVisibility = grown > 0.9 ? "" : "hidden"
       // The link covers the finished frame and its caption. It stays focusable
       // while unseen, and focusing it scrolls it into view.
@@ -164,7 +166,7 @@ export function Reel() {
     })
   }, [])
 
-  useScrollFrame(draw)
+  useScrollFrame(draw, wrap)
 
   useEffect(() => {
     const sight = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
@@ -201,10 +203,7 @@ export function Reel() {
             yourself and pay your AI provider for what gets generated.
           </p>
           <div className="flex w-full max-w-md flex-col gap-1.5">
-            <p aria-hidden="true" className="flex min-h-11 items-center rounded-[10px] border bg-background/80 px-4 text-left text-base">
-              {text}
-              {!paused && <span className="ml-0.5 h-5 w-px bg-primary motion-reduce:hidden" />}
-            </p>
+            <PromptLine running={atTop && visible && !paused} caret={!paused} onIndex={setIndex} />
             <p className="text-left text-xs/4.5 text-muted-foreground">
               Stock photo, not AI output.
             </p>
@@ -219,14 +218,15 @@ export function Reel() {
       </div>
 
       <div ref={pin} className="sticky top-0 h-svh overflow-hidden [content-visibility:auto] motion-reduce:absolute motion-reduce:inset-0 motion-reduce:h-full">
-        {/* Full width, and quieter on the side the text is on. */}
-        <div ref={lines} className="absolute inset-0">
+        {/* Full width, and quieter on the side the text is on. Opaque, so the
+            page's straight lines only show once these bent ones have faded. */}
+        <div ref={lines} className="absolute inset-0 bg-background">
           <LensLines
             anchor={lens}
             radius={0.49}
             paused={paused}
             drift
-            className="size-full lg:mask-[linear-gradient(90deg,rgb(0_0_0/0.3),rgb(0_0_0/0.3)_35%,#000_60%)] max-lg:mask-b-from-45%"
+            className="size-full lg:mask-[linear-gradient(90deg,rgb(0_0_0/0.3),rgb(0_0_0/0.3)_35%,#000_60%)] max-lg:mask-b-from-45% max-lg:mask-b-to-black/55"
           />
         </div>
 

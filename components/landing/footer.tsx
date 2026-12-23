@@ -14,7 +14,7 @@ export function Footer() {
   return (
     <footer className="flex flex-col gap-8 pb-4">
       {/* Where the lens closes: its bend flattens into straight lines. */}
-      <LensLines straighten radius={0.9} className="h-24 w-full" />
+      <LensLines straighten radius={0.9} className="h-24 w-full bg-background motion-reduce:hidden" />
 
       <div className="grid grid-cols-2 gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-12">
         {COLUMNS.map(([title, links]) => (

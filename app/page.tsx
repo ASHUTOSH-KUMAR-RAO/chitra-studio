@@ -20,7 +20,10 @@ export default function LandingPage() {
   return (
     // One gradient down the whole page, so the colour only ever changes slowly.
     // Clipped, so nothing wide adds a sideways scroll.
-    <div className="relative flex min-h-full shrink-0 flex-col overflow-x-clip bg-[linear-gradient(var(--background),var(--background)_18%,var(--band)_40%,var(--background)_60%,var(--band)_80%,var(--background))]">
+    <div className="relative isolate flex min-h-full shrink-0 flex-col overflow-x-clip bg-[linear-gradient(var(--background),var(--background)_18%,var(--band)_40%,var(--background)_60%,var(--band)_80%,var(--background))]">
+      {/* Lens lines behind every section. Fixed, so they are one unbroken
+          field that lines up with the hero's and costs nothing to scroll. */}
+      <div aria-hidden="true" className="lens-texture pointer-events-none fixed inset-0 -z-10" />
       <header className="absolute inset-x-0 top-0 z-50 mx-auto flex h-18 max-w-page items-center justify-between gap-3 px-4 sm:px-6 lg:px-12">
         <Link href="/" className="rounded-md">
           <Logo intro className="max-sm:[&>span]:sr-only" />

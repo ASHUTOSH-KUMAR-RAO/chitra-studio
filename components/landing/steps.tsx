@@ -60,7 +60,7 @@ export function Steps() {
     element.style.setProperty("--drawn", String(still ? 1 : clamp((window.innerHeight * 0.85 - top) / (window.innerHeight * 0.6))))
   }, [])
 
-  useScrollFrame(draw)
+  useScrollFrame(draw, list)
 
   return (
     <section aria-labelledby="steps-title" className="flex flex-col gap-10 py-16">

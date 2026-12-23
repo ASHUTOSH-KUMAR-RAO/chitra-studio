@@ -35,7 +35,7 @@ export function Closing() {
     iris.current!.setAttribute("transform", `rotate(${lerp(-40, 0, at)})`)
   }, [])
 
-  useScrollFrame(draw)
+  useScrollFrame(draw, section)
 
   return (
     <section ref={section} aria-labelledby="closing-title" className="flex items-center justify-center px-4 py-8">

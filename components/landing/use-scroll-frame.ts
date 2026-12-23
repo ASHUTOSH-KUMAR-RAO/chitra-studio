@@ -5,27 +5,39 @@ import { useLayoutEffect } from "react"
 /**
  * Runs `draw` once per frame while the page scrolls or resizes. It writes to the
  * DOM directly, so scrolling never re-renders React and never gets locked.
+ * Nothing runs while `area` is well off screen.
  */
-export function useScrollFrame(draw: () => void) {
+export function useScrollFrame(draw: () => void, area: React.RefObject<Element | null>) {
   // A layout effect, so it stops in the same step that the page's elements go.
   useLayoutEffect(() => {
     let frame = 0
+    let near = true
     const run = () => {
       frame = 0
       draw()
     }
     const wake = () => {
-      frame ||= requestAnimationFrame(run)
+      if (near) frame ||= requestAnimationFrame(run)
     }
     window.addEventListener("scroll", wake, { passive: true })
     window.addEventListener("resize", wake)
     wake()
+    const sight = new IntersectionObserver(
+      ([entry]) => {
+        near = entry.isIntersecting
+        // Also on the way out, so it is left in its finished state.
+        frame ||= requestAnimationFrame(run)
+      },
+      { rootMargin: "25% 0px" }
+    )
+    sight.observe(area.current!)
     return () => {
+      sight.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener("scroll", wake)
       window.removeEventListener("resize", wake)
     }
-  }, [draw])
+  }, [draw, area])
 }
 
 export const clamp = (value: number) => Math.max(0, Math.min(1, value))

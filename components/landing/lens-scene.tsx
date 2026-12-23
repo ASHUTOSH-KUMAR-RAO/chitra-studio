@@ -33,21 +33,35 @@ function blade(index: number, opening: number) {
   }
 }
 
+const opened = (open: number) => OPENING + (WIDEST - OPENING) * open
+
 function Blades({ open }: { open: React.RefObject<number> }) {
   const group = useRef<THREE.Group>(null)
   const drawn = useRef(OPENING)
   const resting = useMemo(() => Array.from({ length: BLADES }, (_, i) => blade(i, OPENING)), [])
   const invalidate = useThree((state) => state.invalidate)
 
-  // The page sets how far it is open; scrolling asks for a new frame.
+  // The page sets how far it is open. A new frame only when that changed, which
+  // is never once it has left the screen.
   useEffect(() => {
-    const wake = () => invalidate()
+    let frame = 0
+    const check = () => {
+      frame = 0
+      if (Math.abs(opened(open.current) - drawn.current) >= 0.001) invalidate()
+    }
+    // A frame later, after the page's own scroll work has set the new value.
+    const wake = () => {
+      frame ||= requestAnimationFrame(check)
+    }
     window.addEventListener("scroll", wake, { passive: true })
-    return () => window.removeEventListener("scroll", wake)
-  }, [invalidate])
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", wake)
+    }
+  }, [invalidate, open])
 
   useFrame(() => {
-    const opening = OPENING + (WIDEST - OPENING) * open.current
+    const opening = opened(open.current)
     if (Math.abs(opening - drawn.current) < 0.001) return
     drawn.current = opening
     group.current!.children.forEach((child, i) => {
@@ -117,11 +131,12 @@ function Lens({ follow, open }: { follow: boolean; open: React.RefObject<number>
     function onMove(event: PointerEvent) {
       pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1
       pointer.current.y = (event.clientY / window.innerHeight) * 2 - 1
-      invalidate()
+      // Fully open, it no longer tilts, and it is off screen or nearly so.
+      if (open.current < 1) invalidate()
     }
     window.addEventListener("pointermove", onMove, { passive: true })
     return () => window.removeEventListener("pointermove", onMove)
-  }, [follow, invalidate])
+  }, [follow, invalidate, open])
 
   useFrame(() => {
     const lens = group.current!
@@ -160,6 +175,30 @@ function Lens({ follow, open }: { follow: boolean; open: React.RefObject<number>
   )
 }
 
+/**
+ * Times the frames drawn back to back, and lowers the resolution a step on a
+ * device that cannot keep up with them.
+ */
+function Quality() {
+  const setDpr = useThree((state) => state.setDpr)
+  const seen = useRef({ last: 0, total: 0, count: 0, steps: [1, 0.75] })
+
+  useFrame(() => {
+    const now = performance.now()
+    const at = seen.current
+    const gap = now - at.last
+    at.last = now
+    // A longer gap is the lens resting, not a slow frame.
+    if (gap > 100) return
+    at.total += gap
+    if (++at.count < 30) return
+    if (at.total / at.count > 24 && at.steps.length) setDpr(at.steps.shift()!)
+    at.total = at.count = 0
+  })
+
+  return null
+}
+
 /** The landing page's one 3D moment. Loaded only on devices that can carry it. */
 export default function LensScene({
   follow,
@@ -173,7 +212,7 @@ export default function LensScene({
   return (
     <Canvas
       flat
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 0, 6], fov: 32 }}
       gl={{ antialias: true, alpha: true }}
       // Draws only when something changes, so it is idle off screen and paused.
@@ -184,6 +223,7 @@ export default function LensScene({
       <directionalLight position={[3, 4, 5]} intensity={2.4} />
       <directionalLight position={[-4, -3, 3]} intensity={1.4} color="#f09a66" />
       <Lens follow={follow} open={open} />
+      <Quality />
     </Canvas>
   )
 }

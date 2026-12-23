@@ -153,6 +153,17 @@
   outline-offset: 2px;
 }
 
+/* The still lens lines behind the landing page, on the same 16px step as the
+   drawn ones. Kept faint: tests/texture.test.ts holds text over them to AA. */
+.lens-texture {
+  background-image: linear-gradient(
+    transparent 7.5px,
+    color-mix(in srgb, var(--border) 20%, transparent) 7.5px 8.5px,
+    transparent 8.5px
+  );
+  background-size: 100% 16px;
+}
+
 /* Yatra One has one weight. */
 .font-display {
   font-synthesis: none;

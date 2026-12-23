@@ -100,7 +100,7 @@ export function Studios() {
     track.style.transform = `translateX(${-travel * clamp((t - 0.1) / 0.8)}px)`
   }, [])
 
-  useScrollFrame(draw)
+  useScrollFrame(draw, wrap)
 
   /** A keyboard reaching a frame scrolls to where that frame is in view. */
   function show(index: number) {
