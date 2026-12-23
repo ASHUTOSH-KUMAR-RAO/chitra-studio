@@ -155,7 +155,7 @@ export type GenerationSettings =
 /** A generation as the browser sees it, served by `/api/generations`. */
 export type Job = {
   id: string
-  /** Clerk id of the member who started it. */
+  /** Id of the user who owns it. */
   userId: string
   settings: GenerationSettings
   createdAt: number
@@ -231,7 +231,7 @@ function text(value: unknown, max: number) {
 
 /**
  * Validates an untrusted request body. Returns null when it is malformed.
- * Upload keys must sit under `uploadPrefix`, so one organization cannot
+ * Upload keys must sit under `uploadPrefix`, so one user cannot
  * reference another's files.
  */
 export function parseGenerationSettings(

@@ -11,7 +11,7 @@ import {
 /**
  * Deletes reference uploads older than a day, every hour. References are only
  * read while their generation runs, so nothing that old is still needed, and
- * without this an organization's uploads would stay in the bucket for good.
+ * without this a user's uploads would stay in the bucket for good.
  */
 export const sweepUploadsTask = schedules.task({
   id: "sweep-uploads",

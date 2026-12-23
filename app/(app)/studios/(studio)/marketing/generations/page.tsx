@@ -10,7 +10,7 @@ export default function MarketingGenerationsPage() {
       kind="marketing"
       title="My generations"
       unit="ad"
-      empty="Ads your organization makes show up here."
+      empty="Ads you make show up here."
     />
   )
 }

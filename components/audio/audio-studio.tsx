@@ -240,7 +240,7 @@ export function AudioStudio() {
                 Ready to give your scene a voice?
               </EmptyTitle>
               <EmptyDescription>
-                Voiceovers your organization records show up here.
+                Voiceovers you record show up here.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

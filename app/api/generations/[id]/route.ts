@@ -3,26 +3,26 @@ import { and, eq } from "drizzle-orm"
 
 import { getDb, schema } from "@/lib/db"
 import { deleteOutputs } from "@/lib/generations"
-import { requireMember } from "@/lib/server/session"
+import { requireUser } from "@/lib/server/session"
 
 /**
- * Removes one of the organization's generations and its stored files. A
+ * Removes one of the user's generations and its stored files. A
  * pending one has its run cancelled first, and keeps its row, with the run id,
  * if that fails. A run that finishes anyway finds no row and discards its
  * result.
  */
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: RouteContext<"/api/generations/[id]">
 ) {
-  const member = await requireMember()
-  if (member.error) return member.error
+  const user = await requireUser(request)
+  if (user.error) return user.error
 
   const { id } = await params
   const db = getDb()
   const mine = and(
     eq(schema.generations.id, id),
-    eq(schema.generations.orgId, member.orgId)
+    eq(schema.generations.userId, user.userId)
   )
 
   const [generation] = await db

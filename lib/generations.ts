@@ -39,12 +39,12 @@ export async function toJob(row: GenerationRow): Promise<Job> {
  * by the generation, so asking again returns the run it already has instead
  * of starting, and paying the provider for, a second one.
  */
-export async function dispatch(row: Pick<GenerationRow, "id" | "kind" | "orgId" | "userId">) {
+export async function dispatch(row: Pick<GenerationRow, "id" | "kind" | "userId">) {
   const handle = await tasks.trigger(
     TASK_IDS[row.kind],
     { generationId: row.id },
     {
-      tags: [row.orgId, row.userId],
+      tags: [row.userId],
       // A backlog expires instead of running, and costing money, hours later.
       ttl: "15m",
       idempotencyKey: await idempotencyKeys.create(row.id, { scope: "global" }),
@@ -129,14 +129,14 @@ async function reconcile(row: GenerationRow): Promise<GenerationRow> {
   }
 }
 
-/** An organization's generations of one kind, newest first. */
-export async function listJobs(orgId: string, kind: GenerationKind) {
+/** A user's generations of one kind, newest first. */
+export async function listJobs(userId: string, kind: GenerationKind) {
   const rows = await getDb()
     .select()
     .from(schema.generations)
     .where(
       and(
-        eq(schema.generations.orgId, orgId),
+        eq(schema.generations.userId, userId),
         eq(schema.generations.kind, kind)
       )
     )

@@ -7,13 +7,36 @@ import {
   type GenerationKind,
 } from "@/lib/generation"
 import { dispatch, listJobs, saveRunId, toJob } from "@/lib/generations"
-import { requireMember } from "@/lib/server/session"
-import { uploadPrefix } from "@/lib/storage"
+import { requireUser } from "@/lib/server/session"
+import { UPLOADS_ROOT, uploadPrefix } from "@/lib/storage"
 
-/** The organization's generations of one kind, newest first. */
+/** The request fields that name an uploaded file. */
+const UPLOAD_FIELDS = [
+  "startFrame",
+  "endFrame",
+  "clip",
+  "references",
+  "portrait",
+  "products",
+]
+
+function namesForeignUpload(body: unknown, ownPrefix: string) {
+  if (typeof body !== "object" || body === null) return false
+  return Object.entries(body)
+    .filter(([field]) => UPLOAD_FIELDS.includes(field))
+    .flatMap(([, value]): unknown[] => [value].flat())
+    .some(
+      (key) =>
+        typeof key === "string" &&
+        key.startsWith(UPLOADS_ROOT) &&
+        !key.startsWith(ownPrefix)
+    )
+}
+
+/** The user's generations of one kind, newest first. */
 export async function GET(request: Request) {
-  const member = await requireMember()
-  if (member.error) return member.error
+  const user = await requireUser(request)
+  if (user.error) return user.error
 
   const kind = new URL(request.url).searchParams.get("kind")
   if (!GENERATION_KINDS.includes(kind as GenerationKind)) {
@@ -24,7 +47,7 @@ export async function GET(request: Request) {
   }
 
   return Response.json({
-    jobs: await listJobs(member.orgId, kind as GenerationKind),
+    jobs: await listJobs(user.userId, kind as GenerationKind),
   })
 }
 
@@ -33,14 +56,20 @@ export async function GET(request: Request) {
  * straight away with the job to follow.
  */
 export async function POST(request: Request) {
-  const member = await requireMember()
-  if (member.error) return member.error
-  const { userId, orgId } = member
+  const user = await requireUser(request)
+  if (user.error) return user.error
+  const { userId } = user
 
-  const settings = parseGenerationSettings(
-    await request.json().catch(() => null),
-    uploadPrefix(orgId)
-  )
+  const body: unknown = await request.json().catch(() => null)
+  // Another user's upload is reported as not found.
+  if (namesForeignUpload(body, uploadPrefix(userId))) {
+    return Response.json(
+      { error: "File not found.", code: "not_found" },
+      { status: 404 }
+    )
+  }
+
+  const settings = parseGenerationSettings(body, uploadPrefix(userId))
   if (!settings) {
     return Response.json(
       { error: "Invalid settings.", code: "invalid_settings" },
@@ -54,7 +83,7 @@ export async function POST(request: Request) {
   try {
     ;[created] = await db
       .insert(schema.generations)
-      .values({ orgId, userId, kind: settings.kind, settings })
+      .values({ userId, kind: settings.kind, settings })
       .returning()
   } catch (error) {
     console.error("Failed to record generation", error)

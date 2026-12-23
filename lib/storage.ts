@@ -38,7 +38,7 @@ export function extensionFor(contentType: string) {
   return EXTENSIONS[contentType.split(";")[0].trim()] ?? "bin"
 }
 
-/** Where every organization's uploads live. */
+/** Where every user's uploads live. */
 export const UPLOADS_ROOT = "uploads/"
 /**
  * Uploads are references for a generation about to start, not a library:
@@ -46,18 +46,18 @@ export const UPLOADS_ROOT = "uploads/"
  */
 export const UPLOAD_TTL_MS = 24 * 60 * 60 * 1000
 
-/** Where an organization's uploads live. Requests may only reference these. */
-export function uploadPrefix(orgId: string) {
-  return `${UPLOADS_ROOT}${orgId}/`
+/** Where a user's uploads live. Requests may only reference these. */
+export function uploadPrefix(userId: string) {
+  return `${UPLOADS_ROOT}${userId}/`
 }
 
 export function outputKey(
-  orgId: string,
+  userId: string,
   generationId: string,
   index: number,
   contentType: string
 ) {
-  return `generations/${orgId}/${generationId}/${index}.${extensionFor(contentType)}`
+  return `generations/${userId}/${generationId}/${index}.${extensionFor(contentType)}`
 }
 
 export async function putObject(key: string, body: Uint8Array, contentType: string) {

@@ -129,7 +129,7 @@ function Card({ job }: { job: Job }) {
   )
 }
 
-/** What the organization has made in a studio, newest first, as a grid. */
+/** What the user has made in a studio, newest first, as a grid. */
 export function StudioGenerations({
   kind,
   title,

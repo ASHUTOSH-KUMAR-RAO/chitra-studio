@@ -152,7 +152,7 @@ function JobTiles({ job }: { job: Job }) {
   ))
 }
 
-/** Create Image: the organization's images, with the prompt bar over them. */
+/** Create Image: the user's images, with the prompt bar over them. */
 export function ImageStudio() {
   const jobs = useJobs("image")
   const [prompt, setPrompt] = useState("")

@@ -1,4 +1,4 @@
-import { requireMember } from "@/lib/server/session"
+import { requireUser } from "@/lib/server/session"
 import {
   UPLOAD_TTL_MS,
   extensionFor,
@@ -9,7 +9,7 @@ import {
 
 const MB = 1024 * 1024
 
-/** What a member may upload as a reference, and how large it may be. */
+/** What a user may upload as a reference, and how large it may be. */
 const LIMITS: Record<string, number> = {
   "image/jpeg": 20 * MB,
   "image/png": 20 * MB,
@@ -19,18 +19,18 @@ const LIMITS: Record<string, number> = {
 }
 
 /**
- * What one organization may hold at a time. Uploads expire after a day (see
+ * What one user may hold at a time. Uploads expire after a day (see
  * the `sweep-uploads` task), so this is also the most it can add in a day.
  */
 const QUOTA = { bytes: 2048 * MB, files: 200 }
 
 /**
- * Stores a reference image or clip in the organization's part of the bucket
+ * Stores a reference image or clip in the user's part of the bucket
  * and returns its key, which a generation request can then point at.
  */
 export async function POST(request: Request) {
-  const member = await requireMember()
-  if (member.error) return member.error
+  const user = await requireUser(request)
+  if (user.error) return user.error
 
   const form = await request.formData().catch(() => null)
   const file = form?.get("file")
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     )
   }
 
-  const prefix = uploadPrefix(member.orgId)
+  const prefix = uploadPrefix(user.userId)
   const expired = Date.now() - UPLOAD_TTL_MS
   // Expired files are on their way out and do not count.
   const stored = (await listObjects(prefix)).filter(
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     return Response.json(
       {
         error:
-          "Your organization has reached its limit for reference uploads. They clear a day after they are added.",
+          "You have reached your limit for reference uploads. They clear a day after they are added.",
         code: "upload_quota",
       },
       { status: 429 }

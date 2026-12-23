@@ -10,7 +10,7 @@ export default function CinemaGenerationsPage() {
       kind="cinema"
       title="My generations"
       unit="shot"
-      empty="Shots your organization directs show up here."
+      empty="Shots you direct show up here."
     />
   )
 }

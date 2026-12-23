@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react"
 import Image from "next/image"
-import { useAuth, useClerk } from "@clerk/nextjs"
+import { useRouter } from "next/navigation"
 import {
   CheckIcon,
   PlusIcon,
@@ -48,6 +48,7 @@ import {
   type Choice,
 } from "@/lib/studios"
 import { uploadFile, type Upload } from "@/lib/upload"
+import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 const chipClass =
@@ -220,8 +221,8 @@ function StartFrame({
   onUploadingChange: (uploading: boolean) => void
 }) {
   const id = useId()
-  const clerk = useClerk()
-  const { isSignedIn } = useAuth()
+  const router = useRouter()
+  const { data: session } = authClient.useSession()
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -262,11 +263,11 @@ function StartFrame({
   return (
     <label
       htmlFor={id}
-      // Uploads belong to an organization, so visitors sign in first.
+      // Uploads belong to a user, so visitors sign in first.
       onClick={(event) => {
-        if (!isSignedIn) {
+        if (!session) {
           event.preventDefault()
-          clerk.openSignIn()
+          router.push("/sign-in")
         }
       }}
       className={cn(
@@ -466,7 +467,7 @@ export function CinemaStudio() {
         kind="cinema"
         title="My generations"
         unit="shot"
-        empty="Shots your organization directs show up here."
+        empty="Shots you direct show up here."
       />
     </>
   )

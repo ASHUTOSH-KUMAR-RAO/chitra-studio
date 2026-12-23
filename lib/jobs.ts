@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useSyncExternalStore } from "react"
-import { useAuth } from "@clerk/nextjs"
 import * as Sentry from "@sentry/nextjs"
 
+import { authClient } from "@/lib/auth-client"
 import type { GenerationKind, GenerationSettings, Job } from "@/lib/generation"
 
 export type { Job }
@@ -33,7 +33,7 @@ function bump(kind: GenerationKind) {
   return load
 }
 
-/** Reloads the organization's generations of one kind from the server. */
+/** Reloads the user's generations of one kind from the server. */
 export async function refreshJobs(kind: GenerationKind) {
   const load = bump(kind)
   try {
@@ -51,18 +51,18 @@ export function settleJobs(kind: GenerationKind) {
   void refreshJobs(kind)
 }
 
-/** The active organization's generations of one kind, newest first. */
+/** The signed-in user's generations of one kind, newest first. */
 export function useJobs(kind: GenerationKind) {
-  const { orgId } = useAuth()
+  const userId = authClient.useSession().data?.user.id
 
   useEffect(() => {
-    if (orgId) {
+    if (userId) {
       void refreshJobs(kind)
     } else {
       bump(kind)
       setJobs(kind, EMPTY)
     }
-  }, [orgId, kind])
+  }, [userId, kind])
 
   return useSyncExternalStore(
     subscribe,

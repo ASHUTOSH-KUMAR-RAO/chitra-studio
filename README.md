@@ -18,7 +18,6 @@ Direct a scene, make a portrait talk or turn a product photo into a video ad.
 [![Trigger.dev](https://img.shields.io/badge/Trigger.dev-121317?style=for-the-badge&labelColor=121317&color=41FF54)](https://cwa.run/trigger-3)
 [![Greptile](https://img.shields.io/badge/Greptile-0B0B0B?style=for-the-badge)](https://cwa.run/greptile)
 [![Firecrawl](https://img.shields.io/badge/Firecrawl-FF4C00?style=for-the-badge)](https://cwa.run/firecrawl)
-[![Clerk](https://img.shields.io/badge/Clerk-6C47FF?style=for-the-badge&logo=clerk&logoColor=white)](https://cwa.run/clerk)
 [![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white)](https://cwa.run/sentry)
 [![Railway](https://img.shields.io/badge/Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://cwa.run/railway)
 
@@ -51,7 +50,7 @@ I built OpenStudio with Claude Code, starting with the screens in [this Paper fi
 | Next.js 16 and React 19 | The studio interface and API routes |
 | AI SDK and AI Gateway | [Models and provider prices](lib/catalog.ts) for each generation |
 | [Trigger.dev](https://cwa.run/trigger-3) | [Background jobs](src/trigger/) that keep running when you close the tab |
-| [Clerk](https://cwa.run/clerk) | Sign-in and organizations |
+| [Better Auth](https://better-auth.com) | [Email and optional Google sign-in](lib/auth.ts) |
 | [Railway](https://cwa.run/railway) | App hosting, [Postgres with Drizzle](lib/db/schema.ts) and [private media storage](lib/storage.ts) |
 | [Sentry](https://cwa.run/sentry) | Error tracking in the web app and generation tasks |
 | [Firecrawl](https://cwa.run/firecrawl) and [Greptile](https://cwa.run/greptile) | Research during development and pull request reviews |
@@ -68,7 +67,7 @@ npm ci
 
 ### 1. Set up your services
 
-- **Clerk** — Enable Organizations and require users to join or create one.
+- **Google sign-in (optional)** — Create an OAuth client with the redirect URI `http://localhost:3000/api/auth/callback/google`.
 - **Railway** — Create a PostgreSQL database and a private S3-compatible bucket. Use a database URL reachable from your machine and your worker.
 - **Trigger.dev** — Create a project and replace the `project` value in [trigger.config.ts](trigger.config.ts) with your project reference.
 - **AI Gateway** — Create a Vercel AI Gateway key. Generating media incurs real costs.
@@ -78,11 +77,12 @@ npm ci
 Create `.env.local` in the project root and fill in your own values.
 
 ```dotenv
-# Clerk
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+# Better Auth. Sign-up is off unless ALLOW_SIGNUP=true.
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+ALLOW_SIGNUP=false
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
 
 # PostgreSQL and bucket storage
 DATABASE_URL=
@@ -114,13 +114,19 @@ In a second terminal, start the Trigger.dev worker from the same directory.
 npx trigger.dev@4.9.3 dev --env-file .env.local
 ```
 
-Open [localhost:3000](http://localhost:3000), sign in and create an organization. Generate a clip from the Video tab and follow the run in Trigger.dev.
+Open [localhost:3000](http://localhost:3000), set `ALLOW_SIGNUP=true` and create your account. Generate a clip from the Video tab and follow the run in Trigger.dev.
 
 ## 🚢 Deployment
 
 - Deploy the web app and the Trigger.dev tasks separately. Use the production Trigger.dev key on the web server and run the migrations against your production database.
 - For a Neon production database, choose PostgreSQL 17, the same major version as local development.
 - For optional Sentry monitoring, set `NEXT_PUBLIC_SENTRY_DSN` and `SENTRY_DSN`. Replace the organization and project in [next.config.ts](next.config.ts) before configuring `SENTRY_AUTH_TOKEN` for source maps.
+
+## ⚠️ Before launch
+
+- **Client IP for rate limits.** Limits are counted per IP from the `x-forwarded-for` header, which a client can fake. Run the app behind a reverse proxy that overwrites it.
+- **No email verification.** Anyone can sign up with any email address while sign-up is open.
+- **No password reset.** A user who forgets their password cannot get back in.
 
 ## 📄 License
 

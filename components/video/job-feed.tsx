@@ -183,7 +183,7 @@ function describe(job: Job) {
   return { title: "", specs: [] }
 }
 
-/** The organization's videos of one kind, newest first. */
+/** The user's videos of one kind, newest first. */
 export function JobFeed({ kind }: { kind: "video" | "video-edit" }) {
   const jobs = useJobs(kind)
 
@@ -196,8 +196,8 @@ export function JobFeed({ kind }: { kind: "video" | "video-edit" }) {
           </EmptyTitle>
           <EmptyDescription>
             {kind === "video"
-              ? "Videos your organization generates show up here."
-              : "Clips your organization edits show up here."}
+              ? "Videos you generate show up here."
+              : "Clips you edit show up here."}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

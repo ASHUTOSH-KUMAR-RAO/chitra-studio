@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm"
 
 import { getDb, schema } from "@/lib/db"
-import { requireMember } from "@/lib/server/session"
+import { requireUser } from "@/lib/server/session"
 import { extensionFor, signUrl } from "@/lib/storage"
 
 /** How long a signed bucket link works, in seconds. */
@@ -19,7 +19,7 @@ function fileName(prompt: string) {
 
 /**
  * The permanent address of a generation's result; `?i=` picks one of several.
- * The bucket is private, so this checks the file is the organization's and
+ * The bucket is private, so this checks the file is the user's and
  * redirects to a fresh signed link; the link expires, this address does not.
  * `?download` saves the file instead, named after its prompt.
  */
@@ -27,8 +27,8 @@ export async function GET(
   request: Request,
   { params }: RouteContext<"/api/generations/[id]/file">
 ) {
-  const member = await requireMember()
-  if (member.error) return member.error
+  const user = await requireUser(request)
+  if (user.error) return user.error
 
   const { id } = await params
   const [generation] = await getDb()
@@ -40,7 +40,7 @@ export async function GET(
     .where(
       and(
         eq(schema.generations.id, id),
-        eq(schema.generations.orgId, member.orgId)
+        eq(schema.generations.userId, user.userId)
       )
     )
     // An id that is not a uuid matches nothing.
@@ -51,7 +51,10 @@ export async function GET(
   const output = generation?.outputs[index]
 
   if (!output) {
-    return new Response("File not found.", { status: 404 })
+    return Response.json(
+      { error: "File not found.", code: "not_found" },
+      { status: 404 }
+    )
   }
 
   const url = await signUrl(output.key, {

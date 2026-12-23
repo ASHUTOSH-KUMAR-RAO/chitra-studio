@@ -27,7 +27,7 @@ export async function loadGeneration(id: string) {
     .from(schema.generations)
     .where(eq(schema.generations.id, id))
 
-  // The member removed it before the run started.
+  // The user removed it before the run started.
   if (!row) {
     throw new AbortTaskRunError("The generation was removed.")
   }
@@ -66,7 +66,7 @@ export type GeneratedFile = { body: Uint8Array; contentType: string }
  */
 export async function completeGeneration(row: GenerationRow, files: GeneratedFile[]) {
   const outputs: StoredOutput[] = files.map((file, index) => ({
-    key: outputKey(row.orgId, row.id, index, file.contentType),
+    key: outputKey(row.userId, row.id, index, file.contentType),
     contentType: file.contentType,
   }))
   // Nothing points at the files until the row does, so they are removed here
@@ -105,7 +105,7 @@ export async function completeGeneration(row: GenerationRow, files: GeneratedFil
     .where(eq(schema.generations.id, row.id))
     .returning({ id: schema.generations.id })
 
-  // The member removed the generation while it was running: drop the result.
+  // The user removed the generation while it was running: drop the result.
   if (updated.length === 0) await discard()
 
   return { generationId: row.id, outputs: outputs.length }

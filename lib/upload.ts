@@ -20,7 +20,7 @@ function readDuration(url: string) {
 }
 
 /**
- * Stores a reference image or clip for the active organization. Rejects with
+ * Stores a reference image or clip for the signed-in user. Rejects with
  * a readable message when the file is refused.
  */
 export async function uploadFile(

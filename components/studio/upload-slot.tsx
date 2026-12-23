@@ -1,12 +1,13 @@
 "use client"
 
 import { useId, useState } from "react"
-import { useAuth, useClerk } from "@clerk/nextjs"
+import { useRouter } from "next/navigation"
 import { PlusIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { uploadFile, type Upload } from "@/lib/upload"
+import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 const IMAGE_TYPES = "image/jpeg,image/png,image/webp"
@@ -39,8 +40,8 @@ export function UploadSlot({
   className,
 }: UploadSlotProps) {
   const id = useId()
-  const clerk = useClerk()
-  const { isSignedIn } = useAuth()
+  const router = useRouter()
+  const { data: session } = authClient.useSession()
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -104,11 +105,11 @@ export function UploadSlot({
   return (
     <label
       htmlFor={id}
-      // Uploads belong to an organization, so visitors sign in first.
+      // Uploads belong to a user, so visitors sign in first.
       onClick={(event) => {
-        if (!isSignedIn) {
+        if (!session) {
           event.preventDefault()
-          clerk.openSignIn()
+          router.push("/sign-in")
         }
       }}
       className={cn(

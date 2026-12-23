@@ -1,22 +1,16 @@
-import { auth } from "@clerk/nextjs/server"
+import { getAuth } from "@/lib/auth"
 
-/**
- * The signed-in member and their active organization. Everything in the
- * studio belongs to an organization, so a request without one is refused.
- */
-export async function requireMember() {
-  const { isAuthenticated, userId, orgId } = await auth()
+/** The signed-in user, checked against the session stored in the database. */
+export async function requireUser(request: Request) {
+  const session = await getAuth().api.getSession({ headers: request.headers })
 
-  if (!isAuthenticated) {
-    return { error: Response.json({ error: "Sign in first." }, { status: 401 }) }
-  }
-  if (!orgId) {
+  if (!session) {
     return {
       error: Response.json(
-        { error: "Choose an organization first." },
-        { status: 403 }
+        { error: "Sign in first.", code: "unauthorized" },
+        { status: 401 }
       ),
     }
   }
-  return { userId, orgId }
+  return { userId: session.user.id }
 }

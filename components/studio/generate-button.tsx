@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useAuth, useClerk } from "@clerk/nextjs"
+import { useRouter } from "next/navigation"
 import * as Sentry from "@sentry/nextjs"
 
 import { Button } from "@/components/ui/button"
@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { formatUsd } from "@/lib/catalog"
 import { estimateUsd, type GenerationSettings } from "@/lib/generation"
 import { StartError, startJob } from "@/lib/jobs"
+import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 type GenerateButtonProps = {
@@ -36,8 +37,8 @@ export function GenerateButton({
   inline = false,
   className,
 }: GenerateButtonProps) {
-  const clerk = useClerk()
-  const { isLoaded, isSignedIn } = useAuth()
+  const router = useRouter()
+  const { data: session, isPending } = authClient.useSession()
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<StartError | null>(null)
 
@@ -45,8 +46,8 @@ export function GenerateButton({
 
   async function generate() {
     if (!settings) return
-    if (!isSignedIn) {
-      clerk.openSignIn()
+    if (!session) {
+      router.push("/sign-in")
       return
     }
 
@@ -74,8 +75,8 @@ export function GenerateButton({
     <div className={cn("flex shrink-0 flex-col gap-2", tall && "sm:w-37.5", className)}>
       <Button
         onClick={generate}
-        // Until Clerk loads there is no telling whether to sign in or generate.
-        disabled={!isLoaded || starting || !settings}
+        // Until the session loads there is no telling whether to sign in or generate.
+        disabled={isPending || starting || !settings}
         className={cn(
           "mb-0.75 shrink-0 text-[15px] font-semibold shadow-[0_3px_0_var(--color-primary-shadow)]",
           tall
