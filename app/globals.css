@@ -231,27 +231,10 @@ svg:not([data-live] svg) :is(.scene-drift, .scene-rain, .scene-beam, .scene-wave
   }
 }
 
-/* Headings and content arrive as they are scrolled to. Where the browser cannot
-   tie an animation to the scroll, they are simply there. */
-@keyframes reveal-fade { from { opacity: 0; } }
-@keyframes reveal-up { from { opacity: 0; translate: 0 2rem; } }
-@keyframes reveal-left { from { opacity: 0; translate: -2.5rem 0; } }
-@keyframes reveal-right { from { opacity: 0; translate: 2.5rem 0; } }
-@keyframes reveal-zoom { from { opacity: 0; scale: 0.92; } }
-@supports (animation-timeline: view()) {
-  [data-reveal] {
-    animation-name: reveal-up;
-    animation-fill-mode: both;
-    animation-timing-function: linear;
-    animation-timeline: view();
-    animation-range: entry calc(var(--late, 0) * 1%) entry calc((45 + var(--late, 0)) * 1%);
-  }
-  [data-reveal="left"] { animation-name: reveal-left; }
-  [data-reveal="right"] { animation-name: reveal-right; }
-  [data-reveal="zoom"] { animation-name: reveal-zoom; }
-  @media (prefers-reduced-motion: reduce) {
-    [data-reveal] { animation-name: reveal-fade; }
-  }
+/* Blocks that fade in (components/landing/reveal.tsx) are drawn ahead on their
+   own layers, so the fade does not stall the scroll that reveals them. */
+[data-reveal] {
+  will-change: opacity;
 }
 
 @layer base {

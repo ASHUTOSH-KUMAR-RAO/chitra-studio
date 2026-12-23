@@ -64,7 +64,7 @@ export function Steps() {
 
   return (
     <section aria-labelledby="steps-title" className="flex flex-col gap-10 py-16">
-      <h2 id="steps-title" data-reveal="zoom" className="px-4 text-center font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
+      <h2 id="steps-title" data-reveal className="px-4 text-center font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
         How it works
       </h2>
       <ol ref={list} className="relative grid gap-12 px-4 max-lg:pl-12 sm:px-6 max-lg:sm:pl-14 lg:grid-cols-3 lg:gap-16 lg:px-12">

@@ -8,7 +8,7 @@ const ROWS = [
 export function Why() {
   return (
     <section aria-labelledby="why-title" className="flex flex-col gap-8 px-4 py-16 sm:px-6 lg:px-12">
-      <h2 id="why-title" data-reveal="left" className="font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
+      <h2 id="why-title" data-reveal className="font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
         Why Chitra Studio
       </h2>
       <div data-reveal className="flex flex-col gap-4">

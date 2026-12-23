@@ -24,7 +24,7 @@ const GROUPS = [
 export function Models() {
   return (
     <section aria-labelledby="models-title" className="flex flex-col gap-8 px-4 py-16 sm:px-6 lg:px-12">
-      <div data-reveal="left" className="flex flex-col gap-2">
+      <div data-reveal className="flex flex-col gap-2">
         <h2 id="models-title" className="font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
           Models
         </h2>

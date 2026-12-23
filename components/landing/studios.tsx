@@ -113,7 +113,7 @@ export function Studios() {
   return (
     <section ref={wrap} aria-labelledby="studios-title" className="relative lg:motion-safe:h-[280svh]">
       <div className="flex flex-col justify-center gap-6 py-12 lg:motion-safe:sticky lg:motion-safe:top-0 lg:motion-safe:h-svh lg:motion-safe:overflow-clip lg:motion-safe:py-0">
-        <div data-reveal="left" className="flex flex-wrap items-baseline gap-x-6 gap-y-2 px-4 sm:px-6 lg:px-12">
+        <div data-reveal className="flex flex-wrap items-baseline gap-x-6 gap-y-2 px-4 sm:px-6 lg:px-12">
           <h2 id="studios-title" className="font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
             Studios
           </h2>

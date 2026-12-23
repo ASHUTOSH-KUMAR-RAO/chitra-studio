@@ -96,7 +96,7 @@ function Card({ preset }: { preset: Preset }) {
 export function Moves() {
   return (
     <section aria-labelledby="moves-title" className="flex flex-col gap-8 px-4 py-16 sm:px-6 lg:px-12">
-      <div data-reveal="left" className="flex flex-col gap-2">
+      <div data-reveal className="flex flex-col gap-2">
         <h2 id="moves-title" className="font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
           Camera moves
         </h2>
@@ -107,7 +107,7 @@ export function Moves() {
       </div>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4">
         {presets.map((preset, at) => (
-          <li key={preset.slug} data-reveal="zoom" style={{ "--late": (at % 4) * 6 } as React.CSSProperties}>
+          <li key={preset.slug} data-reveal style={{ "--late": (at % 4) * 6 } as React.CSSProperties}>
             <Card preset={preset} />
           </li>
         ))}

@@ -69,7 +69,7 @@ const IDEAS = [
 export function Ideas() {
   return (
     <section aria-labelledby="ideas-title" className="flex flex-col gap-8 px-4 py-16 sm:px-6 lg:px-12">
-      <div data-reveal="right" className="flex flex-col gap-2">
+      <div data-reveal className="flex flex-col gap-2">
         <h2 id="ideas-title" className="font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
           Start from an idea
         </h2>
@@ -78,8 +78,8 @@ export function Ideas() {
       </div>
 
       <ul className="grid gap-x-10 lg:grid-cols-2">
-        {IDEAS.map((idea, at) => (
-          <li key={idea.title} data-reveal={at % 2 ? "right" : "left"} className="border-t">
+        {IDEAS.map((idea) => (
+          <li key={idea.title} data-reveal className="border-t">
             <Link href={idea.href} onClick={() => idea.fill(idea.prompt)} className="group flex items-start justify-between gap-4 rounded-md py-5">
               <span className="relative block aspect-4/3 w-20 shrink-0 overflow-hidden rounded-lg bg-media sm:w-32">
                 <Photo id={idea.photo} sizes="128px" />

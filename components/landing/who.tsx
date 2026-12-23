@@ -21,7 +21,7 @@ const PEOPLE = [
 export function Who() {
   return (
     <section aria-labelledby="who-title" className="flex flex-col gap-8 px-4 py-16 sm:px-6 lg:px-12">
-      <div data-reveal="left" className="flex flex-col gap-2">
+      <div data-reveal className="flex flex-col gap-2">
         <h2 id="who-title" className="font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
           Who it is for
         </h2>

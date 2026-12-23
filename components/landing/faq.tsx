@@ -49,7 +49,7 @@ const QUESTIONS: { question: string; answer: string; draft?: boolean }[] = [
 export function Faq() {
   return (
     <section aria-labelledby="faq-title" className="grid gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-12">
-      <h2 id="faq-title" data-reveal="left" className="font-display text-4xl/[1.2] lg:sticky lg:top-12 lg:self-start lg:text-5xl/[1.2]">
+      <h2 id="faq-title" data-reveal className="font-display text-4xl/[1.2] lg:sticky lg:top-12 lg:self-start lg:text-5xl/[1.2]">
         Questions
       </h2>
       <div data-reveal className="border-t">

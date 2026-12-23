@@ -8,6 +8,7 @@ import { Models } from "@/components/landing/models"
 import { Moves } from "@/components/landing/moves"
 import { OpenSource } from "@/components/landing/open-source"
 import { Reel } from "@/components/landing/reel"
+import { Reveal } from "@/components/landing/reveal"
 import { Steps } from "@/components/landing/steps"
 import { Studios } from "@/components/landing/studios"
 import { Who } from "@/components/landing/who"
@@ -59,6 +60,7 @@ export default function LandingPage() {
         <Closing />
       </main>
       <Footer />
+      <Reveal />
     </div>
   )
 }
