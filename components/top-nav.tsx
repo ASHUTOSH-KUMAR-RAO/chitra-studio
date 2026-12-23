@@ -19,7 +19,7 @@ export function TopNav() {
       <div className="flex items-center gap-5">
         <Link href="/" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           {/* The mark alone until there is room for the name. */}
-          <Logo className="max-lg:[&>span]:hidden" />
+          <Logo className="max-lg:[&>span]:sr-only" />
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1 max-md:hidden">
           <NavLink href="/explore" exact className={navItemClass}>

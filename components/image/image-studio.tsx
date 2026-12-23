@@ -79,7 +79,7 @@ function JobTiles({ job }: { job: Job }) {
     return (
       <li
         style={style}
-        className={cn(tileClass, "flex flex-col items-center justify-center gap-3 border p-6 text-center")}
+        className={cn(tileClass, "flex flex-col items-center justify-center gap-2 border p-2 text-center sm:gap-3 sm:p-6")}
       >
         <TriangleAlertIcon aria-hidden="true" className="size-7 text-destructive" />
         <p className="text-xs/4.5 text-muted-foreground">

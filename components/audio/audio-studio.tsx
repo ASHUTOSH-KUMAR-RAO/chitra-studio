@@ -94,13 +94,13 @@ function Clip({ job }: { job: Job }) {
 
   return (
     <li className={cn(clipClass, "bg-background")}>
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5 max-sm:basis-full">
         <ClipPlayer src={output.url} label={`${voice?.name ?? "voiceover"} clip`} />
         <p className="line-clamp-2 text-[13px]/4.75 text-muted-foreground">
           {settings.prompt}
         </p>
       </div>
-      <div className="flex w-37.5 shrink-0 flex-col gap-2">
+      <div className="flex w-37.5 shrink-0 flex-col gap-2 max-sm:flex-1">
         <p className="text-[15px] font-semibold text-primary">
           {voice?.name}
         </p>
@@ -158,7 +158,7 @@ export function AudioStudio() {
       <Rail>
         <ToolHeading>Text to speech</ToolHeading>
 
-        <InputGroup className="min-h-50 shrink-0 rounded-xl">
+        <InputGroup className="min-h-34 shrink-0 rounded-xl">
           <InputGroupAddon align="block-start" className="px-3 pt-3">
             <Label htmlFor="script" className="text-xs/4 text-muted-foreground">
               Script
@@ -193,7 +193,7 @@ export function AudioStudio() {
               <ToggleGroupItem
                 key={candidate.id}
                 value={candidate.id}
-                className="group/voice h-13 justify-start gap-2.5 rounded-[10px] border-[1.5px] border-transparent bg-muted px-2.5 aria-pressed:border-primary aria-pressed:bg-muted"
+                className="group/voice h-11 justify-start gap-2.5 rounded-[10px] border-[1.5px] border-transparent bg-muted px-2.5 aria-pressed:border-primary aria-pressed:bg-muted"
               >
                 <span
                   aria-hidden="true"

@@ -83,7 +83,7 @@ export default function ExplorePage() {
                   href={tool.href}
                   className="group flex h-full flex-col overflow-clip rounded-xl border bg-card transition-colors hover:bg-muted"
                 >
-                  <span aria-hidden="true" className="relative block aspect-16/9 overflow-clip bg-media">
+                  <span aria-hidden="true" className="relative block aspect-16/9 overflow-clip bg-media lg:aspect-2/1">
                     {tool.art}
                   </span>
                   <span className="flex flex-col gap-0.75 p-3.5">
