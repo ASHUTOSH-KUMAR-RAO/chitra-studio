@@ -1,6 +1,5 @@
 import { generateText } from "ai"
-import { AbortTaskRunError, task } from "@trigger.dev/sdk"
-import { log } from "./log"
+import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
 import {
   DIRECTOR_MODEL,
@@ -70,7 +69,7 @@ async function writeDirection(
     })
     return text.trim() || fallbackDirection(settings)
   } catch (error) {
-    log.warn("Writing the direction failed, using the template", { error })
+    logger.warn("Writing the direction failed, using the template", { error })
     return fallbackDirection(settings)
   }
 }
@@ -103,7 +102,7 @@ export const editVideoTask = task({
 
     reportStep(EDIT_STEPS[1])
     const direction = await writeDirection(settings, clipUrl, referenceUrls)
-    log.info("Direction written", { direction })
+    logger.info("Direction written", { direction })
 
     reportStep(EDIT_STEPS[2])
     const video = await generateVideo({

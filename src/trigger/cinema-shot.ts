@@ -1,6 +1,5 @@
 import { generateText } from "ai"
-import { AbortTaskRunError, task } from "@trigger.dev/sdk"
-import { log } from "./log"
+import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
 import { CINEMA_MODEL, DIRECTOR_MODEL, RESOLUTIONS } from "@/lib/catalog"
 import type { CinemaSettings } from "@/lib/generation"
@@ -55,7 +54,7 @@ async function writeShot(settings: CinemaSettings, directions: string[]) {
     })
     return text.trim() || fallback
   } catch (error) {
-    log.warn("Writing the shot failed, using the scene as written", { error })
+    logger.warn("Writing the shot failed, using the scene as written", { error })
     return fallback
   }
 }
@@ -79,7 +78,7 @@ export const cinemaShotTask = task({
 
     reportStep(CINEMA_STEPS[0])
     const text = await writeShot(settings, rig(settings))
-    log.info("Shot written", { text })
+    logger.info("Shot written", { text })
 
     reportStep(CINEMA_STEPS[1])
     const startFrame = settings.startFrame

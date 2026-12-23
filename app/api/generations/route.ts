@@ -7,6 +7,7 @@ import {
   type GenerationKind,
 } from "@/lib/generation"
 import { dispatch, listJobs, saveRunId, toJob } from "@/lib/generations"
+import { reportError } from "@/lib/monitoring/server"
 import { requireUser } from "@/lib/server/session"
 import { UPLOADS_ROOT, uploadPrefix } from "@/lib/storage"
 
@@ -86,7 +87,7 @@ export async function POST(request: Request) {
       .values({ userId, kind: settings.kind, settings })
       .returning()
   } catch (error) {
-    console.error("Failed to record generation", error)
+    await reportError("Failed to record generation", error, "api")
     return Response.json(
       { error: "Could not start the generation.", code: "create_failed" },
       { status: 500 }
@@ -97,13 +98,13 @@ export async function POST(request: Request) {
   try {
     runId = await dispatch(created)
   } catch (error) {
-    console.error("Failed to start generation", error)
+    await reportError("Failed to start generation", error, "api")
     // Nothing is running for this row, so drop it. If the handover did go
     // through, its run finds no row and stops.
     await db
       .delete(schema.generations)
       .where(eq(schema.generations.id, created.id))
-      .catch((error) => console.error("Failed to undo generation", error))
+      .catch((error) => reportError("Failed to undo generation", error, "api"))
     return Response.json(
       { error: "Could not start the generation.", code: "dispatch_failed" },
       { status: 502 }
@@ -113,8 +114,8 @@ export async function POST(request: Request) {
   // The run exists from here on, so the generation stays recorded
   // whatever else goes wrong; the task settles it when the run ends.
   await saveRunId(created.id, runId)
-  const job = await toJob({ ...created, runId }).catch((error) => {
-    console.error("Failed to create a run token", error)
+  const job = await toJob({ ...created, runId }).catch(async (error) => {
+    await reportError("Failed to create a run token", error, "api")
     // Without a token the browser cannot follow the run, only reload the job.
     return toJob(created)
   })

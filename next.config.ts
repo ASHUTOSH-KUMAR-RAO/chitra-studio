@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -20,12 +19,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSentryConfig(nextConfig, {
-  org: "enra-doo",
-  project: "openstudio-web",
-  // Uploads source maps when set; never commit it.
-  authToken: process.env.SENTRY_AUTH_TOKEN,
-  widenClientFileUpload: true,
-  // Only print source map upload logs in CI.
-  silent: !process.env.CI,
-});
+export default nextConfig;

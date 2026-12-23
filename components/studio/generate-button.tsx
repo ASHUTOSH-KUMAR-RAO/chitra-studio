@@ -2,13 +2,13 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import * as Sentry from "@sentry/nextjs"
 
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { formatUsd } from "@/lib/catalog"
 import { estimateUsd, type GenerationSettings } from "@/lib/generation"
 import { StartError, startJob } from "@/lib/jobs"
+import { captureClientError } from "@/lib/monitoring/client"
 import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
@@ -59,7 +59,7 @@ export function GenerateButton({
     } catch (cause) {
       // A StartError is the server saying no; anything else is a bug.
       if (!(cause instanceof StartError)) {
-        Sentry.captureException(cause, { tags: { feature: "generate", kind: settings.kind } })
+        captureClientError(cause, { source: "generate", kind: settings.kind })
       }
       setError(
         cause instanceof StartError

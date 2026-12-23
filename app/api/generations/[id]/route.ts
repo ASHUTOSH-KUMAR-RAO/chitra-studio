@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm"
 
 import { getDb, schema } from "@/lib/db"
 import { deleteOutputs } from "@/lib/generations"
+import { reportError } from "@/lib/monitoring/server"
 import { requireUser } from "@/lib/server/session"
 
 /**
@@ -53,7 +54,7 @@ export async function DELETE(
     try {
       await runs.cancel(generation.runId)
     } catch (error) {
-      console.error("Failed to cancel the run of generation", id, error)
+      await reportError("Failed to cancel a run", error, "api")
       return Response.json(
         { error: "Could not cancel the generation.", code: "cancel_failed" },
         { status: 502 }

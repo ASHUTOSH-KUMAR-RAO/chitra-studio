@@ -4,6 +4,7 @@ import { and, desc, eq } from "drizzle-orm"
 import { getDb, schema } from "@/lib/db"
 import type { GenerationRow } from "@/lib/db/schema"
 import { TASK_IDS, type GenerationKind, type Job } from "@/lib/generation"
+import { reportError } from "@/lib/monitoring/server"
 import { deleteObject } from "@/lib/storage"
 
 /** How long a pending row may go without a run before one is looked for. */
@@ -65,7 +66,7 @@ export async function saveRunId(id: string, runId: string) {
       .set({ runId })
       .where(eq(schema.generations.id, id))
   } catch (error) {
-    console.error("Failed to record the run of generation", id, error)
+    await reportError(`Failed to record the run of generation ${id}`, error, "server")
   }
 }
 
@@ -124,7 +125,7 @@ async function reconcile(row: GenerationRow): Promise<GenerationRow> {
       .where(eq(schema.generations.id, row.id))
     return current ?? row
   } catch (error) {
-    console.error("Failed to reconcile generation", row.id, error)
+    await reportError(`Failed to reconcile generation ${row.id}`, error, "server")
     return row
   }
 }
@@ -152,7 +153,7 @@ export async function deleteOutputs(row: Pick<GenerationRow, "outputs">) {
   await Promise.all(
     row.outputs.map((output) =>
       deleteObject(output.key).catch((error) =>
-        console.error("Failed to delete stored file", output.key, error)
+        reportError(`Failed to delete stored file ${output.key}`, error, "server")
       )
     )
   )

@@ -1,14 +1,17 @@
-import * as Sentry from "@sentry/nextjs"
+import type { Instrumentation } from "next"
 
-export async function register() {
-  if (process.env.NEXT_RUNTIME === "nodejs") {
-    await import("./sentry.server.config")
-  }
+/** Errors nothing caught, in Server Components, route handlers and the proxy. */
+export const onRequestError: Instrumentation.onRequestError = async (
+  error,
+  request,
+  context
+) => {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return
 
-  if (process.env.NEXT_RUNTIME === "edge") {
-    await import("./sentry.edge.config")
-  }
+  const { captureError } = await import("@/lib/monitoring/server")
+  await captureError(error, {
+    source: context.routeType,
+    route: context.routePath,
+    method: request.method,
+  })
 }
-
-// Captures errors from Server Components, route handlers and proxy.ts.
-export const onRequestError = Sentry.captureRequestError

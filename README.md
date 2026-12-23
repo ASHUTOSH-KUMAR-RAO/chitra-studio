@@ -50,7 +50,7 @@ This app was built with Claude Code, starting with the screens in [this Paper fi
 | [Trigger.dev](https://cwa.run/trigger-3) | [Background jobs](src/trigger/) that keep running when you close the tab |
 | [Better Auth](https://better-auth.com) | [Email and optional Google sign-in](lib/auth.ts) |
 | [Railway](https://cwa.run/railway) | App hosting, [Postgres with Drizzle](lib/db/schema.ts) and [private media storage](lib/storage.ts) |
-| [Sentry](https://cwa.run/sentry) | Error tracking in the web app and generation tasks |
+| [PostHog](https://posthog.com) | Optional [error reports](lib/monitoring/) from the web app and generation tasks |
 | [Firecrawl](https://cwa.run/firecrawl) and [Greptile](https://cwa.run/greptile) | Research during development and pull request reviews |
 
 ## 🚀 Getting started
@@ -118,7 +118,7 @@ Open [localhost:3000](http://localhost:3000), set `ALLOW_SIGNUP=true` and create
 
 - Deploy the web app and the Trigger.dev tasks separately. Use the production Trigger.dev key on the web server and run the migrations against your production database.
 - For a Neon production database, choose PostgreSQL 17, the same major version as local development.
-- For optional Sentry monitoring, set `NEXT_PUBLIC_SENTRY_DSN` and `SENTRY_DSN`. Replace the organization and project in [next.config.ts](next.config.ts) before configuring `SENTRY_AUTH_TOKEN` for source maps.
+- For optional error reports, set `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` on the web server and in Trigger.dev. In your PostHog project, turn on "Discard client IP data". Error messages are never sent.
 
 ## ⚠️ Before launch
 

@@ -2,13 +2,13 @@ import {
   experimental_getVideoStatus as getVideoStatus,
   experimental_startVideo as startVideo,
 } from "ai"
-import { AbortTaskRunError, metadata, wait } from "@trigger.dev/sdk"
-import { log } from "./log"
+import { AbortTaskRunError, logger, metadata, wait } from "@trigger.dev/sdk"
 import { eq } from "drizzle-orm"
 
 import { getDb, schema } from "@/lib/db"
 import type { GenerationRow, StoredOutput } from "@/lib/db/schema"
 import { failGeneration } from "@/lib/generations"
+import { captureError } from "@/lib/monitoring/server"
 import { deleteObject, outputKey, putObject, signUrl } from "@/lib/storage"
 
 /** Every generation task is triggered with just the row to work on. */
@@ -74,9 +74,10 @@ export async function completeGeneration(row: GenerationRow, files: GeneratedFil
   const discard = () =>
     Promise.all(
       outputs.map((output) =>
-        deleteObject(output.key).catch((error) =>
-          log.error("Failed to delete a stored result", { key: output.key, error })
-        )
+        deleteObject(output.key).catch(async (error) => {
+          logger.error("Failed to delete a stored result", { key: output.key, error })
+          await captureError(error, { source: "worker" })
+        })
       )
     )
 
@@ -88,7 +89,7 @@ export async function completeGeneration(row: GenerationRow, files: GeneratedFil
           break
         } catch (error) {
           if (attempt === 3) throw error
-          log.warn("Storing a result failed, retrying", { error, attempt })
+          logger.warn("Storing a result failed, retrying", { error, attempt })
           await new Promise((resolve) => setTimeout(resolve, attempt * 2000))
         }
       }
@@ -142,7 +143,7 @@ export async function generateVideo(
   request: Parameters<typeof startVideo>[0] & { model: string }
 ): Promise<GeneratedFile> {
   const { operation } = await startVideo(request)
-  log.info("Video generation started", { operation })
+  logger.info("Video generation started", { operation })
 
   const deadline = Date.now() + VIDEO_TIMEOUT_MS
 
@@ -154,7 +155,7 @@ export async function generateVideo(
       result = await getVideoStatus(request.model, { operation })
     } catch (error) {
       // A failed check is retried on the next tick rather than failing the run.
-      log.warn("Video status check failed", { error })
+      logger.warn("Video status check failed", { error })
       continue
     }
 
@@ -174,7 +175,7 @@ export async function generateVideo(
         return await readVideo(video)
       } catch (error) {
         if (attempt === 3) throw error
-        log.warn("Reading the video failed, retrying", { error, attempt })
+        logger.warn("Reading the video failed, retrying", { error, attempt })
         await new Promise((resolve) => setTimeout(resolve, attempt * 2000))
       }
     }

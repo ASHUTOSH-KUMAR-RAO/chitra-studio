@@ -1,6 +1,5 @@
 import { generateText } from "ai"
-import { AbortTaskRunError, task } from "@trigger.dev/sdk"
-import { log } from "./log"
+import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
 import { DIRECTOR_MODEL, RESOLUTIONS, getVideoModel } from "@/lib/catalog"
 import { getPreset } from "@/lib/presets"
@@ -28,7 +27,7 @@ async function enhance(prompt: string) {
     })
     return text.trim() || prompt
   } catch (error) {
-    log.warn("Enhancing the prompt failed, using it as written", { error })
+    logger.warn("Enhancing the prompt failed, using it as written", { error })
     return prompt
   }
 }

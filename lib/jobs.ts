@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useSyncExternalStore } from "react"
-import * as Sentry from "@sentry/nextjs"
 
 import { authClient } from "@/lib/auth-client"
 import type { GenerationKind, GenerationSettings, Job } from "@/lib/generation"
@@ -73,17 +72,8 @@ export function useJobs(kind: GenerationKind) {
 
 export class StartError extends Error {}
 
-/** Typing this as the prompt logs a demo warning to Sentry. */
-const DEMO_PROMPT = "sentry demo"
-
 /** Starts a generation. Rejects with a readable message if it cannot start. */
 export async function startJob(settings: GenerationSettings) {
-  if ("prompt" in settings && settings.prompt.trim().toLowerCase() === DEMO_PROMPT) {
-    Sentry.logger.warn("Demo prompt submitted from the Generate button", {
-      kind: settings.kind,
-    })
-  }
-
   const response = await fetch("/api/generations", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

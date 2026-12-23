@@ -1,6 +1,5 @@
 import { generateText } from "ai"
-import { AbortTaskRunError, task } from "@trigger.dev/sdk"
-import { log } from "./log"
+import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
 import { DIRECTOR_MODEL, MARKETING_MODEL, RESOLUTIONS } from "@/lib/catalog"
 import type { MarketingSettings } from "@/lib/generation"
@@ -54,7 +53,7 @@ async function writeAd(
     })
     return text.trim() || fallbackDirection(settings, format)
   } catch (error) {
-    log.warn("Writing the ad failed, using the template", { error })
+    logger.warn("Writing the ad failed, using the template", { error })
     return fallbackDirection(settings, format)
   }
 }
@@ -81,7 +80,7 @@ export const marketingAdTask = task({
     reportStep(MARKETING_STEPS[0])
     const productUrls = await Promise.all(settings.products.map(referenceUrl))
     const direction = await writeAd(settings, format, productUrls)
-    log.info("Ad written", { direction })
+    logger.info("Ad written", { direction })
 
     reportStep(MARKETING_STEPS[1])
     const video = await generateVideo({

@@ -14,6 +14,7 @@ process.env.BETTER_AUTH_SECRET = randomBytes(32).toString("base64")
 process.env.BETTER_AUTH_URL = "http://localhost:3000"
 process.env.ALLOW_SIGNUP = "true"
 delete process.env.GOOGLE_CLIENT_ID
+delete process.env.NEXT_PUBLIC_POSTHOG_KEY
 delete process.env.GOOGLE_CLIENT_SECRET
 
 vi.mock("@trigger.dev/sdk", () => ({
