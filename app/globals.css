@@ -9,8 +9,16 @@
   --color-foreground: var(--foreground);
   /* The widest any screen lays out: past it, content centres instead of stretching. */
   --container-page: 96rem;
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-space-grotesk);
+  --font-sans: var(--font-poppins);
+  /* Studio headings stay in Poppins; Yatra One is `font-display`, at 24px and up. */
+  --font-heading: var(--font-poppins);
+  --font-display: var(--font-yatra);
+  --color-media: var(--media);
+  --color-media-raised: var(--media-raised);
+  --color-media-line: var(--media-line);
+  --color-media-foreground: var(--media-foreground);
+  --color-media-muted: var(--media-muted);
+  --color-media-accent: var(--media-accent);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -57,54 +65,120 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/*
- * Chitra Studio is dark only: the palette lives on :root, and <html> carries the
- * `dark` class so shadcn's `dark:` variants resolve against it.
- */
+/* Light is the gallery by day, dark the film studio at night. */
 :root {
-  color-scheme: dark;
-  --background: #0b0c0e;
-  --foreground: #ffffff;
-  --card: #16171a;
-  --card-foreground: #ffffff;
-  --popover: #16171a;
-  --popover-foreground: #ffffff;
-  --primary: #d1fe17;
-  --primary-foreground: #0b0c0e;
-  --secondary: #1f2024;
-  --secondary-foreground: #ffffff;
-  --muted: #1b1c20;
-  --muted-foreground: #8b8d93;
-  --accent: #1f2024;
-  --accent-foreground: #ffffff;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: rgb(255 255 255 / 6%);
-  --input: rgb(255 255 255 / 12%);
-  --ring: #d1fe17;
-  --chart-1: #d1fe17;
-  --chart-2: #8b8d93;
-  --chart-3: #6e7076;
-  --chart-4: #26272b;
-  --chart-5: #1f2024;
-  --radius: 0.625rem;
-  --sidebar: #111214;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #d1fe17;
-  --sidebar-primary-foreground: #0b0c0e;
-  --sidebar-accent: #1f2024;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 6%);
-  --sidebar-ring: #d1fe17;
+  color-scheme: light;
+  --background: #dff0e6;
+  --foreground: #06211f;
+  --card: #eef8f2;
+  --popover: #eef8f2;
+  --panel: #eef8f2;
+  --muted: #e4f2ea;
+  --secondary: #cfe6da;
+  --raised: #bfdccd;
+  --track: #bfdccd;
+  --primary: #0b5f57;
+  --primary-foreground: #ffffff;
+  --primary-shadow: #063f3a;
+  --muted-foreground: #3f5f59;
+  --soft: #24443e;
+  --border: #6b8d84;
+  --destructive: #a1261b;
+}
 
-  /* Surfaces: background < panel < card < muted < secondary < raised. */
-  --panel: #111214;
-  --raised: #26272b;
-  --track: #2a2b30;
-  --primary-shadow: #8fb000;
-  /* Text steps between foreground and muted-foreground, and below it. */
-  --soft: #c9cbd0;
-  --subtle: #a4a6ac;
-  --faint: #6e7076;
+:root.dark {
+  color-scheme: dark;
+  --background: #06211f;
+  --foreground: #e9f5ef;
+  --card: #0c2c29;
+  --popover: #0c2c29;
+  --panel: #0c2c29;
+  --muted: #103330;
+  --secondary: #15403b;
+  --raised: #1b4a44;
+  --track: #1b4a44;
+  --primary: #f09a66;
+  --primary-foreground: #06211f;
+  --primary-shadow: #b4663a;
+  --muted-foreground: #93b5ac;
+  --soft: #c2dcd3;
+  --border: #547c74;
+  --destructive: #ff8a80;
+}
+
+/* Roles that follow from the ones above in both themes. */
+:root,
+:root.dark {
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --subtle: var(--muted-foreground);
+  --faint: var(--muted-foreground);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: var(--muted-foreground);
+  --chart-3: var(--border);
+  --chart-4: var(--raised);
+  --chart-5: var(--secondary);
+  --sidebar: var(--panel);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
+  --radius: 0.625rem;
+
+  /* Where media is previewed or edited: neutral in both themes, never tinted. */
+  --media: #0d0d0d;
+  --media-raised: #171717;
+  --media-line: #3a3a3a;
+  --media-foreground: #f2f2f2;
+  --media-muted: #a8a8a8;
+  --media-accent: #f09a66;
+
+  --ease-film: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Unlayered, so it wins over `outline-none`: one focus ring that passes contrast everywhere. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Yatra One has one weight. */
+.font-display {
+  font-synthesis: none;
+  font-weight: 400;
+}
+
+/* Generation loading: the lens lines pull into focus and drift out again. */
+@keyframes pull-focus {
+  from { filter: blur(5px); opacity: 0.55; }
+  to { filter: blur(0); opacity: 1; }
+}
+.pull-focus {
+  animation: pull-focus 3.2s var(--ease-film) infinite alternate;
+}
+
+@keyframes blink {
+  0%, 86%, 100% { transform: scaleY(1); }
+  93% { transform: scaleY(0.1); }
+}
+.blink {
+  transform-origin: center;
+  animation: blink 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pull-focus,
+  .blink {
+    animation: none;
+  }
 }
 
 @layer base {

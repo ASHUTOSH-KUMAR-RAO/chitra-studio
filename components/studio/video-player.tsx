@@ -10,6 +10,7 @@ import {
   VolumeXIcon,
 } from "lucide-react"
 
+import { Digits } from "@/components/ui/digits"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { cn } from "@/lib/utils"
@@ -161,8 +162,8 @@ export function VideoPlayer({
             >
               {muted ? <VolumeXIcon /> : <Volume2Icon />}
             </Button>
-            <span className="pl-1 text-xs/4 font-medium tabular-nums">
-              {format(time)} / {format(duration)}
+            <span className="pl-1 text-xs/4 font-medium">
+              <Digits>{`${format(time)} / ${format(duration)}`}</Digits>
             </span>
           </div>
           <Button

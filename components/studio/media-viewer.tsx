@@ -279,7 +279,7 @@ export function MediaViewer({ job, index, onIndexChange }: MediaViewerProps) {
                   {job.settings.prompt && (
                     <section className="flex flex-col gap-2.5 rounded-[12px] border bg-card p-3.5">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-[11px]/3.5 font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                        <h3 className="text-[11px]/3.5 font-semibold text-muted-foreground">
                           Prompt
                         </h3>
                         <CopyPrompt prompt={job.settings.prompt} />

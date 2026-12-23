@@ -2,16 +2,16 @@
 
 import { useSyncExternalStore } from "react"
 
-import { DEFAULT_PRESET, getPreset } from "@/lib/presets"
+import { DEFAULT_PRESET, getPreset, type PresetSlug } from "@/lib/presets"
 
 /**
  * The preset chosen for the next video. It lives outside React because the
  * control rail and the preset picker are different routes that share it.
  */
-let slug = DEFAULT_PRESET.slug
+let slug: PresetSlug = DEFAULT_PRESET.slug
 const listeners = new Set<() => void>()
 
-export function selectPreset(next: string) {
+export function selectPreset(next: PresetSlug) {
   slug = next
   listeners.forEach((listener) => listener())
 }

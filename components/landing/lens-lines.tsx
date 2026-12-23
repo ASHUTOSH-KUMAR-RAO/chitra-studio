@@ -1,0 +1,145 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+
+import { cn } from "@/lib/utils"
+
+const SPACING = 16
+const MAGNIFY = 0.4
+
+type LensLinesProps = {
+  /** Lens radius as a share of the shorter side. */
+  radius?: number
+  /** One frame: no cursor or scroll response. */
+  still?: boolean
+  paused?: boolean
+  className?: string
+}
+
+/**
+ * Thin horizontal lines that bend around an invisible round lens. On a mouse the
+ * lens drifts toward the cursor, on touch it moves with the scroll, and it only
+ * draws while it is moving. Colours come from `--lens-line` and `--lens-accent`.
+ */
+export function LensLines({ radius = 0.4, still = false, paused = false, className }: LensLinesProps) {
+  const ref = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = ref.current
+    const context = canvas?.getContext("2d")
+    if (!canvas || !context) return
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const fine = matchMedia("(pointer: fine)").matches
+    let frame = 0
+    let visible = true
+    let width = 0
+    let height = 0
+    /** Offset of the lens from the centre, now and where it is heading. */
+    const at = { x: 0, y: 0 }
+    const to = { x: 0, y: 0 }
+
+    function draw() {
+      const style = getComputedStyle(canvas!)
+      const cx = width / 2 + at.x
+      const cy = height / 2 + at.y
+      const r = Math.min(width, height) * radius
+      const lines = new Path2D()
+      for (let y = SPACING / 2; y < height; y += SPACING) {
+        for (let x = 0; x <= width + 6; x += 6) {
+          const d = ((x - cx) ** 2 + (y - cy) ** 2) / r ** 2
+          const bent = d < 1 ? cy + (y - cy) * (1 + MAGNIFY * (1 - d) ** 2) : y
+          if (x === 0) lines.moveTo(x, bent)
+          else lines.lineTo(x, bent)
+        }
+      }
+
+      context!.clearRect(0, 0, width, height)
+      context!.lineWidth = 1
+      // Outside the lens in the border colour, inside it in the accent.
+      for (const inside of [false, true]) {
+        const clip = new Path2D()
+        clip.arc(cx, cy, r, 0, Math.PI * 2)
+        if (!inside) clip.rect(0, 0, width, height)
+        context!.save()
+        context!.clip(clip, "evenodd")
+        context!.strokeStyle = style.getPropertyValue(inside ? "--lens-accent" : "--lens-line")
+        context!.globalAlpha = inside ? 0.5 : 0.35
+        context!.stroke(lines)
+        context!.restore()
+      }
+    }
+
+    function step() {
+      frame = 0
+      at.x += (to.x - at.x) * 0.06
+      at.y += (to.y - at.y) * 0.06
+      draw()
+      if (Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.4) wake()
+    }
+
+    function wake() {
+      if (!frame && visible) frame = requestAnimationFrame(step)
+    }
+
+    const limit = (value: number) => Math.max(-28, Math.min(28, value))
+
+    function onPointer(event: PointerEvent) {
+      const box = canvas!.getBoundingClientRect()
+      to.x = limit((event.clientX - box.left - box.width / 2) * 0.08)
+      to.y = limit((event.clientY - box.top - box.height / 2) * 0.08)
+      wake()
+    }
+
+    function onScroll() {
+      to.y = Math.min(window.scrollY * 0.2, height * 0.2)
+      wake()
+    }
+
+    function resize() {
+      const scale = window.devicePixelRatio || 1
+      width = canvas!.clientWidth
+      height = canvas!.clientHeight
+      canvas!.width = width * scale
+      canvas!.height = height * scale
+      context!.setTransform(scale, 0, 0, scale, 0, 0)
+      draw()
+    }
+
+    const size = new ResizeObserver(resize)
+    size.observe(canvas)
+    const sight = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) wake()
+    })
+    sight.observe(canvas)
+    // A theme change swaps the colours.
+    const theme = new MutationObserver(draw)
+    theme.observe(document.documentElement, { attributeFilter: ["class"] })
+
+    if (!still && !reduced && !paused) {
+      if (fine) window.addEventListener("pointermove", onPointer, { passive: true })
+      else window.addEventListener("scroll", onScroll, { passive: true })
+    }
+
+    return () => {
+      cancelAnimationFrame(frame)
+      size.disconnect()
+      sight.disconnect()
+      theme.disconnect()
+      window.removeEventListener("pointermove", onPointer)
+      window.removeEventListener("scroll", onScroll)
+    }
+  }, [radius, still, paused])
+
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none mask-radial-from-40% mask-radial-to-72% [--lens-accent:var(--primary)] [--lens-line:var(--border)]",
+        className
+      )}
+    />
+  )
+}

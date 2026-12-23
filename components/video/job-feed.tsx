@@ -10,8 +10,9 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Spinner } from "@/components/ui/spinner"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Mark } from "@/components/brand/mark"
+import { LensLines } from "@/components/landing/lens-lines"
 import { JobMeta } from "@/components/studio/job-meta"
 import { MediaViewer } from "@/components/studio/media-viewer"
 import { RunStatus } from "@/components/studio/run-status"
@@ -22,17 +23,17 @@ import { getPreset } from "@/lib/presets"
 import { cn } from "@/lib/utils"
 
 const frameClass =
-  "relative flex h-122 min-w-0 flex-1 flex-col max-sm:h-72 max-sm:flex-none items-center justify-center gap-7 overflow-clip rounded-xl border bg-card"
+  "relative flex h-122 min-w-0 flex-1 flex-col max-sm:h-72 max-sm:flex-none items-center justify-center gap-7 overflow-clip rounded-xl border border-media-line bg-media text-media-foreground"
 
 function FailedFrame({ message }: { message?: string }) {
   return (
     <div className={cn(frameClass, "gap-4.5 px-8 text-center")}>
       <TriangleAlertIcon aria-hidden="true" className="size-9 text-destructive" />
       <div className="flex flex-col items-center gap-1.5">
-        <p className="font-heading text-lg/5.5 font-bold tracking-[-0.01em] uppercase">
+        <p className="text-base/6 font-semibold">
           Generation failed
         </p>
-        <p className="max-w-md text-[13px]/4.75 text-muted-foreground">
+        <p className="max-w-md text-[13px]/4.75 text-media-muted">
           {message}
         </p>
       </div>
@@ -52,21 +53,21 @@ function Steps({ current }: { current?: string }) {
           aria-current={index === active ? "step" : undefined}
           className={cn(
             "flex items-center gap-3",
-            index < active && "text-soft",
+            index < active && "text-media-muted",
             index === active && "font-semibold",
-            index > active && "text-faint"
+            index > active && "text-media-muted"
           )}
         >
           <span
             className={cn(
               "flex size-5.5 shrink-0 items-center justify-center rounded-full border-2",
-              index < active && "border-primary bg-primary text-primary-foreground",
-              index === active && "border-primary",
-              index > active && "border-raised"
+              index < active && "border-media-accent bg-media-accent text-black",
+              index === active && "border-media-accent",
+              index > active && "border-media-line"
             )}
           >
             {index < active && <CheckIcon aria-hidden="true" className="size-3" strokeWidth={3.5} />}
-            {index === active && <span className="size-2 rounded-full bg-primary" />}
+            {index === active && <span className="size-2 rounded-full bg-media-accent" />}
           </span>
           {step}
         </li>
@@ -83,24 +84,27 @@ function PendingFrame({ job }: { job: Job }) {
       {({ step, lost }) =>
         lost ? (
           <div className={cn(frameClass, "px-8 text-center")}>
-            <p className="max-w-md text-[13px]/4.75 text-muted-foreground">
+            <p className="max-w-md text-[13px]/4.75 text-media-muted">
               Lost the connection to this generation. Reload to check on it again.
             </p>
           </div>
         ) : (
-          <div className={frameClass}>
-            {settings.kind !== "video-edit" && (
-              <Spinner className="size-11 text-primary" />
-            )}
+          <div className={cn(frameClass, "gap-4 max-sm:h-auto max-sm:min-h-72 max-sm:py-4")}>
+            {/* The lens lines pull into focus. They loop: no progress is implied. */}
+            <LensLines
+              still
+              className="pull-focus h-32 w-full max-w-md shrink-0 [--lens-accent:var(--media-accent)] [--lens-line:var(--media-line)]"
+            />
+            <Mark blink className="size-9 shrink-0 text-media-accent" />
             <div className="flex flex-col items-center gap-1.5">
-              <p className="font-heading text-lg/5.5 font-bold tracking-[-0.01em] uppercase">
+              <p className="text-base/6 font-semibold">
                 {settings.kind === "video-edit"
                   ? settings.mode === "motion"
                     ? "Transferring the motion"
                     : "Swapping the element"
                   : (step ?? "Starting")}
               </p>
-              <p className="text-[13px]/4 text-muted-foreground">
+              <p className="text-[13px]/4 text-media-muted">
                 This takes a few minutes. You can keep creating.
               </p>
             </div>
@@ -118,7 +122,7 @@ function JobFrame({ job }: { job: Job }) {
 
   if (job.status === "completed" && output) {
     return (
-      <div className={cn(frameClass, "group bg-black")}>
+      <div className={cn(frameClass, "group")}>
         <button
           type="button"
           aria-label="Open video"
@@ -135,7 +139,7 @@ function JobFrame({ job }: { job: Job }) {
             aria-hidden="true"
             className="pointer-events-none size-full object-contain"
           />
-          <span className="absolute flex size-16 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm transition-transform group-hover:scale-105">
+          <span className="absolute flex size-16 items-center justify-center rounded-full bg-black/65 text-media-foreground transition-transform group-hover:scale-105">
             <PlayIcon className="size-6 translate-x-0.5 fill-current" />
           </span>
         </button>
@@ -191,7 +195,7 @@ export function JobFeed({ kind }: { kind: "video" | "video-edit" }) {
     return (
       <Empty className="flex-1">
         <EmptyHeader>
-          <EmptyTitle className="font-heading font-bold uppercase">
+          <EmptyTitle className="text-base font-semibold">
             Nothing here yet
           </EmptyTitle>
           <EmptyDescription>

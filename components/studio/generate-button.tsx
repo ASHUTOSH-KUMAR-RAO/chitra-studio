@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
+import { Digits } from "@/components/ui/digits"
 import { Spinner } from "@/components/ui/spinner"
 import { formatUsd } from "@/lib/catalog"
 import { estimateUsd, type GenerationSettings } from "@/lib/generation"
@@ -96,7 +97,7 @@ export function GenerateButton({
 
       {cost !== undefined && (
         <p className="text-center text-xs/4.5 text-muted-foreground">
-          Estimated cost: {formatUsd(cost)}
+          Estimated cost: <Digits>{formatUsd(cost)}</Digits>
         </p>
       )}
       {error && (
