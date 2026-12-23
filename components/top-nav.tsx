@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { SettingsIcon } from "lucide-react"
 
 import { AccountActions } from "@/components/account-actions"
 import { Logo } from "@/components/logo"
@@ -39,6 +40,14 @@ export function TopNav() {
         </nav>
       </div>
       <div className="flex items-center gap-2 sm:gap-2.5">
+        <NavLink
+          href="/settings"
+          aria-label="Settings"
+          title="Settings"
+          className={cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), "data-active:bg-secondary")}
+        >
+          <SettingsIcon aria-hidden="true" />
+        </NavLink>
         <ThemeToggle />
         <AccountActions />
       </div>
