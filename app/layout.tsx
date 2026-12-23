@@ -14,8 +14,8 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "OpenStudio",
-    template: "%s · OpenStudio",
+    default: "Chitra Studio",
+    template: "%s · Chitra Studio",
   },
   description: "AI video, image and audio generation.",
 };

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/logo.svg" alt="OpenStudio logo" width="104" height="104" />
+<img src="docs/logo.svg" alt="Chitra Studio logo" width="104" height="104" />
 
-# OpenStudio
+# Chitra Studio
 
 ### An open-source alternative to Higgsfield
 
@@ -10,8 +10,6 @@ Direct a scene, make a portrait talk or turn a product photo into a video ad.
 
 [![Open the design in Paper](https://img.shields.io/badge/Open_the_design_in_Paper-D2FF32?style=for-the-badge)](https://app.paper.design/file/01M9VETDNEHEXA82T2TWYDW69P/Pa3)
 [![Watch the full tutorial on YouTube](https://img.shields.io/badge/Watch_the_full_tutorial-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/GOfzciFuyzE)
-
-[![OpenStudio showing Cinema, Marketing and Lipsync studios](docs/openstudio.jpg)](https://youtu.be/GOfzciFuyzE)
 
 **Tutorial sponsors**
 
@@ -27,7 +25,7 @@ Direct a scene, make a portrait talk or turn a product photo into a video ad.
 
 ## 🎨 Follow along in Paper
 
-I built OpenStudio with Claude Code, starting with the screens in [this Paper file](https://app.paper.design/file/01M9VETDNEHEXA82T2TWYDW69P/Pa3). This repo is the finished app. If you're building along with me, duplicate the file from **00 Start here** and copy the screens as you reach each chapter.
+This app was built with Claude Code, starting with the screens in [this Paper file](https://app.paper.design/file/01M9VETDNEHEXA82T2TWYDW69P/Pa3). This repo is the finished app. If you're building along with me, duplicate the file from **00 Start here** and copy the screens as you reach each chapter.
 
 | In the tutorial | In Paper |
 | --- | --- |
@@ -60,8 +58,8 @@ I built OpenStudio with Claude Code, starting with the screens in [this Paper fi
 Use Node.js 22 LTS and npm.
 
 ```sh
-git clone https://github.com/code-with-antonio/open-studio.git
-cd open-studio
+git clone https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio.git
+cd chitra-studio
 npm ci
 ```
 
