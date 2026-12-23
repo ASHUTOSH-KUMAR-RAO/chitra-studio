@@ -9,12 +9,13 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { EXAMPLES, SceneArt } from "@/components/art/scenes"
 import { Mark } from "@/components/brand/mark"
 import { LensLines } from "@/components/landing/lens-lines"
+import { Loading } from "@/components/loading"
 import { JobMeta } from "@/components/studio/job-meta"
 import { MediaViewer } from "@/components/studio/media-viewer"
 import { RunStatus } from "@/components/studio/run-status"
 import { EDIT_MODES, EDIT_STEPS, getVideoModel } from "@/lib/catalog"
 import { editDuration, type Job } from "@/lib/generation"
-import { useJobs } from "@/lib/jobs"
+import { useJobs, useJobsLoading } from "@/lib/jobs"
 import { getPreset } from "@/lib/presets"
 import { setVideoPrompt } from "@/lib/video-draft"
 import { cn } from "@/lib/utils"
@@ -260,6 +261,9 @@ function EditHowItWorks() {
 /** The user's videos of one kind, newest first. */
 export function JobFeed({ kind }: { kind: "video" | "video-edit" }) {
   const jobs = useJobs(kind)
+  const loading = useJobsLoading(kind)
+
+  if (loading) return <Loading label="Loading your history" />
 
   if (jobs.length === 0) {
     return kind === "video" ? <ExamplePrompts /> : <EditHowItWorks />

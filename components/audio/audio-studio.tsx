@@ -5,6 +5,7 @@ import { DownloadIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 
 import { ClipPlayer } from "@/components/audio/clip-player"
 import { Rail, StudioLayout } from "@/components/studio/studio-layout"
+import { Loading } from "@/components/loading"
 import { ExamplePrompts } from "@/components/example-prompts"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { formatTimestamp } from "@/components/studio/job-meta"
@@ -32,7 +33,7 @@ import {
 } from "@/lib/catalog"
 import { EXAMPLE_PROMPTS } from "@/lib/examples"
 import type { AudioSettings, Job } from "@/lib/generation"
-import { removeJob, useJobs } from "@/lib/jobs"
+import { removeJob, useJobs, useJobsLoading } from "@/lib/jobs"
 import { usePickedPrompt } from "@/lib/studio-draft"
 import { cn } from "@/lib/utils"
 
@@ -133,6 +134,7 @@ function Clip({ job }: { job: Job }) {
 /** Text to Speech: a script, a voice and a model, and the clips made so far. */
 export function AudioStudio() {
   const jobs = useJobs("audio")
+  const loading = useJobsLoading("audio")
   const [script, setScript] = useState("")
   usePickedPrompt("audio", setScript)
   const [voice, setVoice] = useState(VOICES[0].id)
@@ -234,7 +236,9 @@ export function AudioStudio() {
         <PanelHeader>
           <PanelTitle>History</PanelTitle>
         </PanelHeader>
-        {jobs.length === 0 ? (
+        {loading ? (
+          <Loading label="Loading your history" />
+        ) : jobs.length === 0 ? (
           <ScrollArea className="min-h-0 flex-1">
             <div className="px-4 pt-6 pb-8">
               <ExamplePrompts prompts={EXAMPLE_PROMPTS.audio} onPick={fill} />

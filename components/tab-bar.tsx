@@ -29,7 +29,7 @@ export function TabBar() {
           key={tab.href}
           href={tab.href}
           exact={tab.exact}
-          className="flex flex-1 flex-col items-center justify-center gap-1 rounded-[12px] text-[11px]/3.5 font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-active:bg-secondary data-active:font-semibold data-active:text-foreground"
+          className="flex flex-1 flex-col items-center justify-center gap-1 rounded-[12px] text-[11px]/3.5 font-medium text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-active:bg-secondary data-active:font-semibold data-active:text-foreground data-active:[&_svg]:text-primary"
         >
           <tab.icon aria-hidden="true" className="size-5" />
           {tab.label}

@@ -49,9 +49,12 @@ export function AccountActions() {
 
   return (
     <>
-      <span className="max-w-40 truncate text-[13px] text-subtle max-sm:hidden">
+      <Link
+        href="/settings"
+        className="max-w-40 truncate rounded-sm text-[13px] text-subtle hover:text-foreground max-sm:hidden"
+      >
         {session.user.name}
-      </span>
+      </Link>
       <Button variant="ghost" size="lg" className="px-3.5 font-semibold" onClick={signOut}>
         Sign out
       </Button>

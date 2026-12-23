@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 
 const navItemClass = cn(
   buttonVariants({ variant: "ghost" }),
-  "rounded-md px-3 text-subtle data-active:bg-secondary data-active:text-foreground"
+  "rounded-md px-3 text-subtle data-active:bg-secondary data-active:font-semibold data-active:text-foreground"
 )
 
 export function TopNav() {

@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { DownloadIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 
+import { Loading } from "@/components/loading"
 import { ExamplePrompts } from "@/components/example-prompts"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { MediaViewer } from "@/components/studio/media-viewer"
@@ -30,7 +31,7 @@ import {
 } from "@/lib/catalog"
 import { EXAMPLE_PROMPTS } from "@/lib/examples"
 import type { ImageSettings, Job } from "@/lib/generation"
-import { removeJob, useJobs } from "@/lib/jobs"
+import { removeJob, useJobs, useJobsLoading } from "@/lib/jobs"
 import { usePickedPrompt } from "@/lib/studio-draft"
 import type { Upload } from "@/lib/upload"
 import { cn } from "@/lib/utils"
@@ -160,6 +161,7 @@ function JobTiles({ job }: { job: Job }) {
 /** Create Image: the controls, and beside them the user's images. */
 export function ImageStudio() {
   const jobs = useJobs("image")
+  const loading = useJobsLoading("image")
   const [prompt, setPrompt] = useState("")
   usePickedPrompt("image", setPrompt)
   const [modelId, setModelId] = useState(IMAGE_MODELS[0].id)
@@ -279,7 +281,9 @@ export function ImageStudio() {
           <PanelTitle>History</PanelTitle>
         </PanelHeader>
         <ScrollArea className="min-h-0 flex-1">
-          {jobs.length === 0 ? (
+          {loading ? (
+            <Loading label="Loading your history" />
+          ) : jobs.length === 0 ? (
             <div className="px-4 pt-6 pb-8">
               <ExamplePrompts prompts={EXAMPLE_PROMPTS.image} onPick={fill} />
             </div>

@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation"
 import { DownloadIcon, PlayIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 
 import { ExamplePrompts } from "@/components/example-prompts"
+import { Loading } from "@/components/loading"
 import { MediaViewer } from "@/components/studio/media-viewer"
 import { RunStatus } from "@/components/studio/run-status"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { EXAMPLE_PROMPTS } from "@/lib/examples"
 import type { Job } from "@/lib/generation"
-import { removeJob, useJobs } from "@/lib/jobs"
+import { removeJob, useJobs, useJobsLoading } from "@/lib/jobs"
 import { pickPrompt } from "@/lib/studio-draft"
 import { describeStudioJob, isStudioSettings } from "@/lib/studio-jobs"
 import { CINEMA_STEPS, MARKETING_STEPS, type StudioSlug } from "@/lib/studios"
@@ -151,6 +152,7 @@ export function StudioGenerations({
   onExample?: (prompt: string) => void
 }) {
   const jobs = useJobs(kind)
+  const loading = useJobsLoading(kind)
   const router = useRouter()
   const pick =
     onExample ??
@@ -169,7 +171,9 @@ export function StudioGenerations({
           </p>
         </div>
       )}
-      {jobs.length === 0 ? (
+      {loading ? (
+        <Loading label="Loading your history" />
+      ) : jobs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-input px-4 py-6">
           <ExamplePrompts title={empty} prompts={EXAMPLE_PROMPTS[kind]} onPick={pick} />
         </div>
