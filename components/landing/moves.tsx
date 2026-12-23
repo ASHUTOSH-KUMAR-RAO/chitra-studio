@@ -1,72 +1,95 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import Image from "next/image"
 
-import { PresetArt } from "@/components/art/preset-art"
-import { DuskBack, DuskTower } from "@/components/art/scenes"
 import { Link } from "@/components/landing/link"
+import { Photo, StockNote } from "@/components/landing/photo"
+import { clipUrl, type PhotoId } from "@/lib/media"
 import { presets, type Preset } from "@/lib/presets"
+import { cn } from "@/lib/utils"
 import { selectPreset } from "@/lib/video-draft"
 
-/** The dusk in two layers, so each move can treat near and far differently. */
-function Move({ slug }: { slug: string }) {
-  return (
-    <svg viewBox="40 60 320 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="move size-full" data-move={slug}>
-      <g className="move-camera">
-        <g className="move-far">
-          <DuskBack />
-        </g>
-        <g className="move-near">
-          <DuskTower />
-        </g>
-      </g>
-    </svg>
-  )
-}
+const SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
 
-/** Still art marks the move; pointing at it, focusing it or, on touch, reaching it plays it. */
+/**
+ * A still until it is played: by pointing at it, by keyboard focus, or by a
+ * tap. The clip loads only then; without one the photo moves instead.
+ */
 function Card({ preset }: { preset: Preset }) {
-  const ref = useRef<HTMLAnchorElement>(null)
+  const card = useRef<HTMLDivElement>(null)
   const [playing, setPlaying] = useState(false)
+  const [missing, setMissing] = useState(false)
+  const clip = clipUrl(preset.slug)
 
-  function play(on: boolean) {
-    setPlaying(on && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+  /** Pointing and focus are not a request to see motion; a press is. */
+  function hint() {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(true)
   }
 
+  // A tapped card stops once it has been scrolled away.
   useEffect(() => {
-    if (!matchMedia("(hover: none)").matches) return
-    // A band across the middle of the screen, so only a card or two play at once.
-    const sight = new IntersectionObserver(([entry]) => play(entry.isIntersecting), { rootMargin: "-35% 0px -35% 0px" })
-    sight.observe(ref.current!)
+    if (!playing) return
+    const sight = new IntersectionObserver(([entry]) => !entry.isIntersecting && setPlaying(false))
+    sight.observe(card.current!)
     return () => sight.disconnect()
-  }, [])
+  }, [playing])
 
   return (
-    <Link
-      ref={ref}
-      href="/video"
-      onClick={() => selectPreset(preset.slug)}
-      onPointerEnter={(event) => event.pointerType === "mouse" && play(true)}
-      onPointerLeave={(event) => event.pointerType === "mouse" && play(false)}
-      onFocus={() => play(true)}
-      onBlur={() => play(false)}
-      className="group flex flex-col gap-2 rounded-xl"
+    <div
+      ref={card}
+      onPointerEnter={(event) => event.pointerType === "mouse" && hint()}
+      onPointerLeave={(event) => event.pointerType === "mouse" && setPlaying(false)}
+      className="flex flex-col gap-2"
     >
-      <span className="relative block aspect-4/3 overflow-hidden rounded-xl bg-media [content-visibility:auto]">
-        <PresetArt slug={preset.slug} className="size-full" />
-        {playing && (
-          <span data-live className="absolute inset-0 animate-in fade-in">
-            <Move slug={preset.slug} />
-          </span>
+      <button
+        type="button"
+        aria-pressed={playing}
+        aria-label={`Play the ${preset.name} move`}
+        onClick={() => setPlaying(!playing)}
+        onFocus={(event) => event.target.matches(":focus-visible") && hint()}
+        onBlur={() => setPlaying(false)}
+        data-move={preset.slug}
+        data-playing={playing || undefined}
+        className="move relative block aspect-4/3 cursor-pointer overflow-hidden rounded-xl bg-media"
+      >
+        {preset.slug === "dolly-zoom" ? (
+          <>
+            {(["background", "subject"] as const).map((layer) => (
+              <Image
+                key={layer}
+                src={`/media/move-dolly-zoom-${layer}.webp`}
+                alt=""
+                fill
+                sizes={SIZES}
+                className={cn("object-cover", layer === "background" && "move-far")}
+              />
+            ))}
+          </>
+        ) : (
+          <Photo id={`move-${preset.slug}` as PhotoId} sizes={SIZES} className="move-photo" />
         )}
-      </span>
-      <span className="flex flex-col">
+        {playing && clip && !missing && (
+          <video
+            src={clip}
+            muted
+            loop
+            playsInline
+            autoPlay
+            preload="none"
+            aria-hidden="true"
+            onError={() => setMissing(true)}
+            className="absolute inset-0 size-full object-cover"
+          />
+        )}
+      </button>
+      <Link href="/video" onClick={() => selectPreset(preset.slug)} className="group flex flex-col rounded-md">
         <span className="font-semibold group-hover:text-primary">{preset.name}</span>
         <span className="text-sm/6 text-muted-foreground first-letter:uppercase">
           {preset.direction.split(": ")[1] ?? "No added camera direction."}
         </span>
-      </span>
-    </Link>
+      </Link>
+    </div>
   )
 }
 
@@ -78,8 +101,9 @@ export function Moves() {
           Camera moves
         </h2>
         <p className="text-muted-foreground">
-          {presets.length} presets for video. Point at one, or focus it, to play the move. Drawn in code, not AI output.
+          {presets.length} presets for video. Point at a picture, focus it or tap it to play the move; choose its name to use it.
         </p>
+        <StockNote text="Stock photos and clips, not AI output." />
       </div>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4">
         {presets.map((preset, at) => (

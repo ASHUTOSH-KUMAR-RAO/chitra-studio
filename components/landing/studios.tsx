@@ -1,9 +1,8 @@
 "use client"
 
 import { useCallback, useRef } from "react"
-import { Portrait } from "@/components/art/portrait"
-import { SceneArt } from "@/components/art/scenes"
 import { Link } from "@/components/landing/link"
+import { Photo, StockNote } from "@/components/landing/photo"
 import { clamp, useScrollFrame } from "@/components/landing/use-scroll-frame"
 import { CINEMA_MODEL, LIPSYNC_MODELS, MARKETING_DURATIONS } from "@/lib/catalog"
 import {
@@ -21,28 +20,7 @@ import {
   MARKETING_MAX_PRODUCTS,
 } from "@/lib/studios"
 
-// The lighthouse through a wide cinema frame.
-const cinemaArt = (
-  <>
-    <SceneArt index={0} className="size-full" />
-    <div className="absolute inset-x-0 top-0 h-[11%] bg-black" />
-    <div className="absolute inset-x-0 bottom-0 h-[11%] bg-black" />
-    <div className="absolute inset-x-0 top-[38%] h-px bg-[#9fd4ff] opacity-60 shadow-[0_0_18px_6px_#4aa8ff]" />
-  </>
-)
-
-const productArt = (
-  <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="size-full">
-    <path d="M0 0h400v250H0z" fill="#1d1d1d" />
-    <path d="M90 0h220l60 205H30z" fill="#f2f2f2" opacity="0.07" />
-    <path d="M110 196h180v54H110z" fill="#3a3a3a" />
-    <ellipse cx="200" cy="196" rx="90" ry="14" fill="#555" />
-    <path d="M168 96q0-18 20-22V52h24v22q20 4 20 22v98h-64z" fill="#f09a66" />
-    <path d="M186 40h28v16h-28z" fill="#f2f2f2" />
-    <path d="M168 128h64v34h-64z" fill="#f2f2f2" />
-    <path d="M178 104v78" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.45" />
-  </svg>
-)
+const SIZES = "(min-width: 1024px) 56rem, 85vw"
 
 const names = (choices: readonly { name: string }[], shown = 3) =>
   choices
@@ -59,7 +37,7 @@ const STUDIOS: { name: string; line: string; href: string; art: React.ReactNode;
     name: "Cinema Studio",
     line: "Direct the shot like a film set.",
     href: "/studios/cinema",
-    art: cinemaArt,
+    art: <Photo id="studio-cinema" sizes={SIZES} />,
     controls: [
       ["Genre", names(CINEMA_GENRES)],
       ["Camera", names(CINEMA_CAMERAS, 2)],
@@ -75,7 +53,7 @@ const STUDIOS: { name: string; line: string; href: string; art: React.ReactNode;
     name: "Lipsync Studio",
     line: "Make a portrait say your line.",
     href: "/studios/lipsync",
-    art: <Portrait className="size-full" />,
+    art: <Photo id="studio-lipsync" sizes={SIZES} />,
     controls: [
       ["Portrait", "Your own picture of a face"],
       ["Script", "The words it says"],
@@ -89,7 +67,7 @@ const STUDIOS: { name: string; line: string; href: string; art: React.ReactNode;
     name: "Marketing Studio",
     line: "Turn product photos into a video ad.",
     href: "/studios/marketing",
-    art: productArt,
+    art: <Photo id="studio-marketing" sizes={SIZES} />,
     controls: [
       ["Photos", `Up to ${MARKETING_MAX_PRODUCTS} of your product`],
       ["Format", names(MARKETING_FORMATS, 4)],
@@ -140,6 +118,7 @@ export function Studios() {
             Studios
           </h2>
           <p className="text-muted-foreground">Three workspaces, each built for one job.</p>
+          <StockNote />
         </div>
 
         {/* A swipe row on a phone, a film strip with motion, three columns without. */}
@@ -150,7 +129,7 @@ export function Studios() {
                 <Link href={studio.href} onFocus={() => show(index)} className="group flex h-full flex-col overflow-clip rounded-2xl bg-media text-media-foreground">
                   {/* Sprocket holes make it a strip of film. */}
                   <span aria-hidden="true" className="h-5 shrink-0 bg-[repeating-linear-gradient(90deg,transparent_0_14px,var(--media-line)_14px_28px)] bg-size-[100%_8px] bg-center bg-no-repeat" />
-                  <span className="relative block aspect-16/10 max-h-[42svh] w-full shrink-0 overflow-hidden [content-visibility:auto]">{studio.art}</span>
+                  <span className="relative block aspect-16/10 max-h-[42svh] w-full shrink-0 overflow-hidden">{studio.art}</span>
                   <span className="flex flex-col gap-3 p-4 lg:p-5">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-4">
                       <span className="text-xl/7 font-semibold group-hover:text-media-accent">{studio.name}</span>

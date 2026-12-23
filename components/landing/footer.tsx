@@ -41,6 +41,10 @@ export function Footer() {
           <a href={`${REPO_URL}/blob/main/LICENSE`} className="rounded-sm underline underline-offset-4 hover:text-foreground">
             MIT licence
           </a>
+          {" · "}
+          <Link href="/credits" className="rounded-sm underline underline-offset-4 hover:text-foreground">
+            Media credits
+          </Link>
         </p>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           Theme

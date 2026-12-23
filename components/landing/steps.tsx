@@ -3,7 +3,7 @@
 import { useCallback, useRef } from "react"
 import { DownloadIcon } from "lucide-react"
 
-import { SceneArt } from "@/components/art/scenes"
+import { Photo, StockNote } from "@/components/landing/photo"
 import { clamp, useScrollFrame } from "@/components/landing/use-scroll-frame"
 import { formatUsd, VIDEO_MODELS } from "@/lib/catalog"
 
@@ -39,8 +39,8 @@ const STEPS = [
     title: "Download",
     text: "Keep the file. It stays in your library too.",
     piece: (
-      <div className="relative w-full overflow-clip rounded-xl bg-media [content-visibility:auto]">
-        <SceneArt index={0} className="aspect-video w-full" />
+      <div className="relative aspect-video w-full overflow-clip rounded-xl bg-media">
+        <Photo id="download" sizes="320px" />
         <span className="absolute top-2 right-2 flex size-9 items-center justify-center rounded-md bg-black/70 text-media-foreground">
           <DownloadIcon className="size-4" />
         </span>
@@ -82,6 +82,9 @@ export function Steps() {
           </li>
         ))}
       </ol>
+      <div className="px-4 text-center sm:px-6 lg:px-12">
+        <StockNote />
+      </div>
     </section>
   )
 }

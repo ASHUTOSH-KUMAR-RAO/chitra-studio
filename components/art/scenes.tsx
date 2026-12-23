@@ -258,23 +258,3 @@ export function SceneArt({ index, className }: { index: number; className?: stri
     </svg>
   )
 }
-
-/** All three, stacked in a positioned parent, cross-fading to the one shown. */
-export function SceneStack({ index, className }: { index: number; className?: string }) {
-  return (
-    <>
-      {EXAMPLES.map((example, at) => (
-        <SceneArt
-          key={example.id}
-          index={at}
-          className={cn(
-            "absolute inset-0 size-full transition-opacity duration-700",
-            // Hidden ones are not styled, painted or moving.
-            at !== index && "invisible opacity-0 [content-visibility:hidden] transition-[opacity,visibility,content-visibility] [transition-behavior:allow-discrete]",
-            className
-          )}
-        />
-      ))}
-    </>
-  )
-}

@@ -3,18 +3,41 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { PauseIcon, PlayIcon } from "lucide-react"
 
-import { EXAMPLES, SceneStack } from "@/components/art/scenes"
 import { LensLines } from "@/components/landing/lens-lines"
 import { LensStage } from "@/components/landing/lens-stage"
 import { Link } from "@/components/landing/link"
-import { FRAMES, Waveform } from "@/components/landing/make"
+import { FRAMES } from "@/components/landing/make"
+import { Photo } from "@/components/landing/photo"
 import { usePromptCycle } from "@/components/landing/use-prompt-cycle"
 import { lerp, span, useScrollFrame } from "@/components/landing/use-scroll-frame"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { HERO } from "@/lib/media"
 import { cn } from "@/lib/utils"
 
 /** A square as long as the stage's longer side, centred on it. */
 const SQUARE = "absolute top-1/2 left-1/2 aspect-square w-[max(100%,100svh)] -translate-x-1/2 -translate-y-1/2"
+
+/**
+ * The photos in the lens, cross-fading with the prompt. The first loads with
+ * the page; each later one just before it is shown.
+ */
+function HeroStack({ index }: { index: number }) {
+  const [reach, setReach] = useState(0)
+  if (reach > 0 && index + 1 > reach) setReach(index + 1)
+  return HERO.map((example, at) =>
+    at <= reach ? (
+      <Photo
+        key={example.id}
+        id={`hero-${example.id}`}
+        sizes="(min-width: 1024px) 960px, 100vw"
+        loading="eager"
+        fetchPriority={at === 0 ? "high" : "low"}
+        onLoad={at === 0 ? () => setReach((now) => Math.max(now, 1)) : undefined}
+        className={cn("transition-opacity duration-700", at !== index && "opacity-0")}
+      />
+    ) : null
+  )
+}
 
 /** Where each frame ends up, for a stage of `width` by `height`. */
 function layout(width: number, height: number) {
@@ -49,6 +72,8 @@ export function Reel() {
   const scene = useRef<HTMLDivElement>(null)
   const line = useRef<HTMLParagraphElement>(null)
   const split = useRef<HTMLDivElement>(null)
+  const show = useRef<HTMLDivElement>(null)
+  const [grownYet, setGrownYet] = useState(false)
   const opening = useRef(0)
   const live = useRef(false)
   const [atTop, setAtTop] = useState(true)
@@ -94,8 +119,12 @@ export function Reel() {
     const layer = grow.current!
     layer.style.zIndex = grown > 0 ? "30" : "0"
     layer.style.clipPath = `circle(${radius}px at ${x}px ${y}px)`
-    layer.style.visibility = parted > 0 ? "hidden" : ""
-    layer.style.contentVisibility = parted > 0 ? "hidden" : ""
+    // The frames fade in over it as they part.
+    layer.style.visibility = parted > 0.2 ? "hidden" : ""
+    layer.style.contentVisibility = parted > 0.2 ? "hidden" : ""
+    // Full screen, the lens photo gives way to the showcase one.
+    if (grown > 0.02) setGrownYet(true)
+    show.current!.style.opacity = String(span(grown, 0.45, 1))
     scene.current!.style.transform = `translate(${x - width / 2}px, ${y - height / 2}px) scale(${Math.max(radius, size * 0.35) / (side / 2)})`
     // Once the frames part, the lens and its lines have left the picture.
     lens.current!.style.visibility = parted > 0 ? "hidden" : ""
@@ -108,7 +137,6 @@ export function Reel() {
     const shown = span(parted, 0.7, 1)
     parts.style.setProperty("--parted", String(parted))
     parts.style.setProperty("--shown", String(shown))
-    const whole = (to * 2) / side
     layout(width, height).forEach((end, i) => {
       const x = lerp((i * width) / 3, end.x, parted)
       const y = lerp(0, end.y, parted)
@@ -116,13 +144,18 @@ export function Reel() {
       const h = lerp(height, end.h, parted)
       const frame = parts.querySelector<HTMLElement>(`[data-frame="${i}"]`)!
       frame.style.clipPath = `inset(${y}px ${width - x - w}px ${height - y - h}px ${x}px round ${16 * parted}px)`
-      const cover = Math.max(end.w, end.h) / side
-      frame.querySelector<HTMLElement>("[data-scene]")!.style.transform =
-        `translate(${(end.x + end.w / 2 - width / 2) * parted}px, ${(end.y + end.h / 2 - height / 2) * parted}px) scale(${lerp(whole, cover, parted)})`
-      const wave = frame.querySelector<HTMLElement>("[data-wave]")
-      if (wave) Object.assign(wave.style, { left: `${end.x}px`, top: `${end.y}px`, width: `${end.w}px`, height: `${end.h}px` })
-      frame.style.visibility = parted > 0 ? "visible" : "hidden"
-      frame.style.contentVisibility = parted > 0 ? "" : "hidden"
+      frame.style.opacity = String(span(parted, 0, 0.2))
+      // The photo sits where it ends up, and is moved and grown from there to
+      // cover its window, so scrolling only ever writes a transform.
+      Object.assign(frame.querySelector<HTMLElement>("[data-photo]")!.style, {
+        left: `${end.x}px`,
+        top: `${end.y}px`,
+        width: `${end.w}px`,
+        height: `${end.h}px`,
+        transform: `translate(${x + w / 2 - end.x - end.w / 2}px, ${y + h / 2 - end.y - end.h / 2}px) scale(${Math.max(w / end.w, h / end.h)})`,
+      })
+      // Laid out just before it shows, so its photo has arrived.
+      frame.style.contentVisibility = grown > 0.9 ? "" : "hidden"
       // The link covers the finished frame and its caption. It stays focusable
       // while unseen, and focusing it scrolls it into view.
       const link = parts.querySelector<HTMLElement>(`[data-link="${i}"]`)!
@@ -173,10 +206,10 @@ export function Reel() {
               {!paused && <span className="ml-0.5 h-5 w-px bg-primary motion-reduce:hidden" />}
             </p>
             <p className="text-left text-xs/4.5 text-muted-foreground">
-              An illustration drawn in code, not AI output.
+              Stock photo, not AI output.
             </p>
             <p className="sr-only">
-              Example prompts: {EXAMPLES.map((example) => example.prompt).join(", ")}.
+              Example prompts: {HERO.map((example) => example.prompt).join(", ")}.
             </p>
           </div>
           <Link href="/video" className={cn(buttonVariants(), "h-12 rounded-[10px] px-7 text-base font-semibold")}>
@@ -199,7 +232,7 @@ export function Reel() {
 
         <div
           ref={lens}
-          className="absolute z-10 aspect-square max-lg:top-18 max-lg:left-1/2 max-lg:w-[min(16rem,32svh)] max-lg:-translate-x-1/2 lg:top-1/2 lg:right-[-4vw] lg:w-[min(45.5rem,52vw,calc(100svh-9rem))] lg:-translate-y-1/2"
+          className="absolute z-10 aspect-square max-lg:top-18 max-lg:left-1/2 max-lg:w-[min(16rem,32svh)] max-lg:-translate-x-1/2 lg:top-[calc(50%+1rem)] lg:left-[min(max(38rem,calc(60%-var(--lens)/2)),calc(100%-var(--lens)-1rem))] lg:w-(--lens) lg:-translate-y-1/2 lg:[--lens:min(56rem,54vw,calc(100svh-4.5rem))]"
         >
           <LensStage follow={!paused} open={opening} onLive={() => {
             live.current = true
@@ -210,24 +243,25 @@ export function Reel() {
         {/* Behind the lens until it has opened, then over it. */}
         <div ref={grow} className="pointer-events-none absolute inset-0 overflow-hidden [clip-path:circle(0)]">
           <div ref={scene} className={SQUARE}>
-            <SceneStack index={index} />
+            <HeroStack index={index} />
+          </div>
+          <div ref={show} className="absolute inset-0 opacity-0">
+            {grownYet && <Photo key={index} id={`show-${HERO[index].id}`} sizes="100vw" />}
           </div>
         </div>
 
         <div ref={split} className="pointer-events-none absolute inset-0 z-30 hidden lg:motion-safe:block">
-          <h2 className="absolute top-14 left-[max(3rem,calc((100%-96rem)/2+3rem))] font-display text-5xl/[1.2] opacity-(--shown)">
+          <h2 className="absolute top-14 left-[max(3rem,calc((100%-96rem)/2+3rem))] z-10 font-display text-5xl/[1.2] opacity-(--shown)">
             What you can make
           </h2>
+          <p className="absolute top-30 left-[max(3rem,calc((100%-96rem)/2+3rem))] z-10 text-xs/5 text-muted-foreground opacity-(--shown)">
+            Stock photo, not AI output.
+          </p>
           {FRAMES.map((frame, i) => (
-            <div key={frame.href} data-frame={i} aria-hidden="true" className="invisible absolute inset-0 overflow-hidden">
-              <div data-scene className={SQUARE}>
-                <SceneStack index={index} />
+            <div key={frame.href} data-frame={i} aria-hidden="true" style={{ contentVisibility: "hidden" }} className="invisible absolute inset-0 overflow-hidden">
+              <div data-photo className="absolute">
+                <Photo id={frame.photo} sizes="(min-width: 1024px) 60vw, 1px" />
               </div>
-              {frame.title === "Voice" && (
-                <div data-wave className="absolute flex items-center justify-center bg-media px-6 opacity-(--parted)">
-                  <Waveform />
-                </div>
-              )}
             </div>
           ))}
           {FRAMES.map((frame, i) => (
@@ -244,6 +278,7 @@ export function Reel() {
           className="absolute bottom-6 left-4 z-40 max-w-[calc(100%-5rem)] font-display text-2xl/8 motion-reduce:hidden rounded-lg data-on-scene:bg-black/65 data-on-scene:px-3 data-on-scene:py-1 data-on-scene:text-media-foreground sm:left-6 lg:bottom-8 lg:left-12 lg:text-3xl/10 max-lg:[@media(max-height:50rem)]:hidden"
         >
           Write the shot. Watch it fill the frame.
+          <span className="hidden font-sans text-xs/5 in-data-on-scene:block">Stock photo, not AI output.</span>
         </p>
 
         <Button

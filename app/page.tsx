@@ -10,6 +10,8 @@ import { OpenSource } from "@/components/landing/open-source"
 import { Reel } from "@/components/landing/reel"
 import { Steps } from "@/components/landing/steps"
 import { Studios } from "@/components/landing/studios"
+import { Who } from "@/components/landing/who"
+import { Why } from "@/components/landing/why"
 import { Logo } from "@/components/logo"
 import { ThemeToggle } from "@/components/theme"
 import { buttonVariants } from "@/components/ui/button"
@@ -44,8 +46,10 @@ export default function LandingPage() {
         </div>
         <Studios />
         <div className="mx-auto w-full max-w-page">
+          <Who />
           <Models />
           <Steps />
+          <Why />
           <OpenSource />
           <Faq />
         </div>
