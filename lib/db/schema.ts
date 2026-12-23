@@ -86,6 +86,26 @@ export const rateLimit = pgTable("rate_limit", {
   lastRequest: bigint({ mode: "number" }).notNull(),
 })
 
+/**
+ * A user's own AI Gateway key, encrypted with a master key from the
+ * environment. See `lib/byok`.
+ */
+export const apiKeys = pgTable("api_keys", {
+  /** The primary key, so a user has one key at most. */
+  userId: text()
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** New for every key saved, so a job can name the key it started with. */
+  keyId: uuid().notNull(),
+  ciphertext: text().notNull(),
+  iv: text().notNull(),
+  authTag: text().notNull(),
+  /** Which master key sealed it. */
+  keyVersion: integer().notNull(),
+  last4: text().notNull(),
+  addedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+})
+
 /** One generation a user asked for, from request to stored files. */
 export const generations = pgTable(
   "generations",
@@ -98,6 +118,8 @@ export const generations = pgTable(
     kind: text().$type<GenerationKind>().notNull(),
     /** Everything the member chose, as validated by `parseGenerationSettings`. */
     settings: jsonb().$type<GenerationSettings>().notNull(),
+    /** The API key it started with: `api_keys.key_id`. Empty on old rows. */
+    keyId: uuid(),
     /** The Trigger.dev run doing the work. */
     runId: text(),
     status: text()

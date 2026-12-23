@@ -1,6 +1,8 @@
 import { generateText } from "ai"
 import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
+import { KeyError } from "@/lib/byok/errors"
+import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
 import { CINEMA_MODEL, DIRECTOR_MODEL, RESOLUTIONS } from "@/lib/catalog"
 import type { CinemaSettings } from "@/lib/generation"
 import {
@@ -42,18 +44,23 @@ function rig(settings: CinemaSettings) {
  * description. If this fails, the scene is
  * used as written, with the rig listed under it.
  */
-async function writeShot(settings: CinemaSettings, directions: string[]) {
+async function writeShot(
+  owner: KeyOwner,
+  settings: CinemaSettings,
+  directions: string[]
+) {
   const fallback = [settings.prompt, ...directions].join("\n\n")
 
   try {
-    const { text } = await generateText({
-      model: DIRECTOR_MODEL,
+    const { text } = await withGateway(owner, (gateway) => generateText({
+      model: gateway.languageModel(DIRECTOR_MODEL),
       instructions:
         "You are a cinematographer writing the prompt for a text-to-video model. You are given a scene and the rig chosen for it. Write one shot description of at most 110 words that stages the scene with exactly that rig: name the camera format, lens, focal length, aperture, camera movement and lighting that were chosen, and let the genre set pacing and mood. Decide yourself whatever was not chosen. Keep every detail of the scene. Reply with the shot description only.",
       prompt: `Scene: ${settings.prompt}\n\nRig:\n${directions.map((line) => `- ${line}`).join("\n")}`,
-    })
+    }))
     return text.trim() || fallback
   } catch (error) {
+    if (error instanceof KeyError) throw error
     logger.warn("Writing the shot failed, using the scene as written", { error })
     return fallback
   }
@@ -77,7 +84,7 @@ export const cinemaShotTask = task({
     }
 
     reportStep(CINEMA_STEPS[0])
-    const text = await writeShot(settings, rig(settings))
+    const text = await writeShot(row, settings, rig(settings))
     logger.info("Shot written", { text })
 
     reportStep(CINEMA_STEPS[1])
@@ -85,7 +92,7 @@ export const cinemaShotTask = task({
       ? await referenceUrl(settings.startFrame)
       : undefined
 
-    const video = await generateVideo({
+    const video = await generateVideo(row, {
       model: CINEMA_MODEL.id,
       duration: settings.duration,
       resolution: RESOLUTIONS[settings.resolution],

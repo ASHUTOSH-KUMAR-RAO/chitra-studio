@@ -5,6 +5,8 @@ import {
 import { AbortTaskRunError, logger, metadata, wait } from "@trigger.dev/sdk"
 import { eq } from "drizzle-orm"
 
+import { KeyError } from "@/lib/byok/errors"
+import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
 import { getDb, schema } from "@/lib/db"
 import type { GenerationRow, StoredOutput } from "@/lib/db/schema"
 import { failGeneration } from "@/lib/generations"
@@ -136,14 +138,18 @@ async function readVideo(video: ProviderVideo): Promise<GeneratedFile> {
 }
 
 /**
- * Generates one video on AI Gateway: starts the job, then checks on it until
- * the provider reports a result. The run is suspended between checks.
+ * Generates one video on AI Gateway with the owner's key: starts the job, then
+ * checks on it until the provider reports a result. The run is suspended
+ * between checks, and the key is loaded again for each, never held across one.
  */
 export async function generateVideo(
-  request: Parameters<typeof startVideo>[0] & { model: string }
+  owner: KeyOwner,
+  { model, ...request }: Parameters<typeof startVideo>[0] & { model: string }
 ): Promise<GeneratedFile> {
-  const { operation } = await startVideo(request)
-  logger.info("Video generation started", { operation })
+  const { operation } = await withGateway(owner, (gateway) =>
+    startVideo({ ...request, model: gateway.videoModel(model) })
+  )
+  logger.info("Video generation started")
 
   const deadline = Date.now() + VIDEO_TIMEOUT_MS
 
@@ -152,9 +158,16 @@ export async function generateVideo(
 
     let result: Awaited<ReturnType<typeof getVideoStatus>>
     try {
-      result = await getVideoStatus(request.model, { operation })
+      result = await withGateway(owner, async (gateway, clean) => {
+        const status = await getVideoStatus(gateway.videoModel(model), { operation })
+        return status.status === "error"
+          ? { ...status, error: clean(status.error) }
+          : status
+      })
     } catch (error) {
-      // A failed check is retried on the next tick rather than failing the run.
+      // A removed, replaced or refused key will not come right by waiting.
+      if (error instanceof KeyError) throw error
+      // Any other failed check is retried on the next tick.
       logger.warn("Video status check failed", { error })
       continue
     }

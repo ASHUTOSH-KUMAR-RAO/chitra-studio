@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm"
 
+import { keyStatus } from "@/lib/byok/store"
 import { getDb, schema } from "@/lib/db"
 import {
   GENERATION_KINDS,
@@ -78,13 +79,22 @@ export async function POST(request: Request) {
     )
   }
 
+  // The job is tied to the key saved now, and runs on no other.
+  const key = await keyStatus(userId)
+  if (!key) {
+    return Response.json(
+      { error: "Add your API key in Settings first.", code: "no_api_key" },
+      { status: 409 }
+    )
+  }
+
   const db = getDb()
 
   let created
   try {
     ;[created] = await db
       .insert(schema.generations)
-      .values({ userId, kind: settings.kind, settings })
+      .values({ userId, kind: settings.kind, settings, keyId: key.keyId })
       .returning()
   } catch (error) {
     await reportError("Failed to record generation", error, "api")
