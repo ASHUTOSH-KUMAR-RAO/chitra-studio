@@ -4,57 +4,69 @@
 
 # Chitra Studio
 
-### An open-source alternative to Higgsfield
-
-Direct a scene, make a portrait talk or turn a product photo into a video ad.
-
-[![Open the design in Paper](https://img.shields.io/badge/Open_the_design_in_Paper-D2FF32?style=for-the-badge)](https://app.paper.design/file/01M9VETDNEHEXA82T2TWYDW69P/Pa3)
-[![Watch the full tutorial on YouTube](https://img.shields.io/badge/Watch_the_full_tutorial-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/GOfzciFuyzE)
-
-**Tutorial sponsors**
-
-[![Trigger.dev](https://img.shields.io/badge/Trigger.dev-121317?style=for-the-badge&labelColor=121317&color=41FF54)](https://cwa.run/trigger-3)
-[![Greptile](https://img.shields.io/badge/Greptile-0B0B0B?style=for-the-badge)](https://cwa.run/greptile)
-[![Firecrawl](https://img.shields.io/badge/Firecrawl-FF4C00?style=for-the-badge)](https://cwa.run/firecrawl)
-[![Railway](https://img.shields.io/badge/Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://cwa.run/railway)
-
-<sub>I may earn referral rewards through the Railway link.</sub>
+A free, open-source, self-hostable app for AI video, image and voice generation.
 
 </div>
 
-## 🎨 Follow along in Paper
+> **Status:** in active development. Not ready for production. Sign-in and data access have automated tests. Generation has not yet been tested end to end with real provider keys in this version.
 
-This app was built with Claude Code, starting with the screens in [this Paper file](https://app.paper.design/file/01M9VETDNEHEXA82T2TWYDW69P/Pa3). This repo is the finished app. If you're building along with me, duplicate the file from **00 Start here** and copy the screens as you reach each chapter.
+**Costs:** the app is free. AI generation, file storage and hosting are not. You pay each provider directly. The app shows an estimated provider cost in US dollars next to the Generate button. The estimate is not a bill.
 
-| In the tutorial | In Paper |
+<!-- Screenshots go here after the UI redesign. -->
+
+## Features
+
+- **Create video** from a prompt or a start image, with camera presets.
+- **Edit video** by transferring motion from a clip or swapping an object.
+- **Images:** generate new ones, or edit with reference images.
+- **Voiceovers** from a script.
+- **Cinema Studio:** choose a genre, camera, lens and camera move.
+- **Lipsync Studio:** turn a portrait and a line of text into a talking video.
+- **Marketing Studio:** turn product photos into a video ad.
+- **Accounts:** email and password, with optional Google sign-in. Sign-up is off by default.
+- **Private libraries:** each user sees only their own files and results.
+
+## Tech stack
+
+| Part | Tool |
 | --- | --- |
-| [**03:09**](https://youtu.be/GOfzciFuyzE?t=189) · Design | **01** · Initial design |
-| [**1:12:17**](https://youtu.be/GOfzciFuyzE?t=4337) · Adding studios | **02** · The big prompt → **03** · Studios & final updates |
-| Whenever you need the images | **04** · Artwork |
+| Web app | [Next.js](https://nextjs.org), [React](https://react.dev), [TypeScript](https://www.typescriptlang.org) |
+| Styling | [Tailwind CSS](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) |
+| Sign-in | [Better Auth](https://better-auth.com) |
+| Database | [PostgreSQL](https://www.postgresql.org), [Drizzle ORM](https://orm.drizzle.team) |
+| File storage | Any S3-compatible bucket, such as [Cloudflare R2](https://developers.cloudflare.com/r2/) |
+| Background jobs | [Trigger.dev](https://trigger.dev) |
+| AI models | [AI SDK](https://ai-sdk.dev) and [Vercel AI Gateway](https://vercel.com/ai-gateway) |
+| Error reports (optional) | [PostHog](https://posthog.com) |
+| Tests | [Vitest](https://vitest.dev) |
 
-## ✨ Features
+## How it works
 
-- 🎬 **Cinema Studio** — Pick a genre, camera, lens and camera move for your shot.
-- 🎙️ **Lipsync Studio** — Pair a portrait with speech to make a talking video.
-- 📦 **Marketing Studio** — Upload a product photo and choose an ad format.
-- 🎥 **Video editing** — Transfer motion from a reference clip or swap an object.
-- 🖼️ **Image and audio generation** — Generate stills and voiceovers in the same workspace.
+```mermaid
+flowchart LR
+  Browser --> App[Next.js app]
+  App --> DB[(PostgreSQL)]
+  App --> Bucket[(File storage)]
+  App --> Jobs[Trigger.dev worker]
+  Jobs --> Gateway[AI Gateway]
+  Jobs --> Bucket
+  Jobs --> DB
+  Jobs -. live progress .-> Browser
+```
 
-## 🧱 Built with
+The app checks your session and saves the request. A background job calls the AI model and stores the result. You can close the tab while it runs.
 
-| Tool | How I used it |
-| --- | --- |
-| Next.js 16 and React 19 | The studio interface and API routes |
-| AI SDK and AI Gateway | [Models and provider prices](lib/catalog.ts) for each generation |
-| [Trigger.dev](https://cwa.run/trigger-3) | [Background jobs](src/trigger/) that keep running when you close the tab |
-| [Better Auth](https://better-auth.com) | [Email and optional Google sign-in](lib/auth.ts) |
-| [Railway](https://cwa.run/railway) | App hosting, [Postgres with Drizzle](lib/db/schema.ts) and [private media storage](lib/storage.ts) |
-| [PostHog](https://posthog.com) | Optional [error reports](lib/monitoring/) from the web app and generation tasks |
-| [Firecrawl](https://cwa.run/firecrawl) and [Greptile](https://cwa.run/greptile) | Research during development and pull request reviews |
+## Quick start
 
-## 🚀 Getting started
+### Prerequisites
 
-You need Node.js 22.12 or later, npm and Docker.
+- [Node.js](https://nodejs.org) 22.12 or later, with npm
+- [Docker](https://www.docker.com), for the local database
+- For generation: a private S3-compatible bucket, a [Trigger.dev](https://trigger.dev) project and an [AI Gateway](https://vercel.com/ai-gateway) key
+
+You can sign up and browse the app without the generation services.
+
+### 1. Install
 
 ```sh
 git clone https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio.git
@@ -62,22 +74,21 @@ cd chitra-studio
 npm ci
 ```
 
-### 1. Set up your services
+### 2. Configure
 
-- **File storage** — Create a private S3-compatible bucket, such as Cloudflare R2.
-- **Trigger.dev** — Create a project and copy its project reference and development key.
-- **AI Gateway** — Create a Vercel AI Gateway key. Generating media costs real money.
-- **Google sign-in (optional)** — Create an OAuth client with the redirect URI `http://localhost:3000/api/auth/callback/google`.
+```sh
+cp .env.example .env.local
+```
 
-### 2. Configure the environment
+Create a secret for `BETTER_AUTH_SECRET`:
 
-Copy [.env.example](.env.example) to `.env.local` and fill in your values. The database URLs already match the local database.
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
 
-- `BETTER_AUTH_SECRET`: at least 32 random characters, for example from `openssl rand -base64 32`.
-- `ALLOW_SIGNUP`: set to `true` to create your account, then set it back to `false`.
-- R2: set `AWS_ENDPOINT_URL` to `https://<account-id>.r2.cloudflarestorage.com` and `AWS_DEFAULT_REGION` to `auto`.
+Put it in `.env.local`. Add your storage, Trigger.dev and AI Gateway values if you have them.
 
-### 3. Start the database, app and worker
+### 3. Start the database and the app
 
 ```sh
 docker compose up -d --wait
@@ -85,43 +96,109 @@ npm run db:migrate
 npm run dev
 ```
 
-In a second terminal, start the Trigger.dev worker from the same directory.
+The database listens on `127.0.0.1:5440`.
+
+### 4. Create the first account
+
+1. Set `ALLOW_SIGNUP=true` in `.env.local`.
+2. Restart `npm run dev`.
+3. Open [http://localhost:3000/sign-up](http://localhost:3000/sign-up) and create your account.
+4. Set `ALLOW_SIGNUP=false` and restart again. Your account can still sign in.
+
+### 5. Start the worker
+
+Generation needs the worker. Run it in a second terminal.
 
 ```sh
+npx trigger.dev@4.9.3 login
 npx trigger.dev@4.9.3 dev --env-file .env.local
 ```
 
-Open [localhost:3000](http://localhost:3000) and sign up.
+## Environment variables
 
-### Checks
+| Variable | Needed | What it is |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `TEST_DATABASE_URL` | No | Test database, read from your shell only |
+| `BETTER_AUTH_SECRET` | Yes | At least 32 random characters |
+| `BETTER_AUTH_URL` | Yes | The public address of the app |
+| `ALLOW_SIGNUP` | No | New accounts are allowed only when `true` |
+| `GOOGLE_CLIENT_ID` | No | Google sign-in. Set both or neither |
+| `GOOGLE_CLIENT_SECRET` | No | Google sign-in |
+| `AWS_ENDPOINT_URL` | For generation | Address of the S3-compatible service |
+| `AWS_DEFAULT_REGION` | No | Defaults to `auto` |
+| `AWS_S3_BUCKET_NAME` | For generation | Bucket name |
+| `AWS_ACCESS_KEY_ID` | For generation | Bucket access key |
+| `AWS_SECRET_ACCESS_KEY` | For generation | Bucket secret key |
+| `TRIGGER_PROJECT_REF` | For the worker | Trigger.dev project reference (`proj_...`) |
+| `TRIGGER_SECRET_KEY` | For generation | Trigger.dev secret key |
+| `AI_GATEWAY_API_KEY` | For generation | Vercel AI Gateway key |
+| `NEXT_PUBLIC_POSTHOG_KEY` | No | PostHog project key. Empty means nothing is sent |
+| `NEXT_PUBLIC_POSTHOG_HOST` | No | PostHog address |
 
-The tests need the local database, and only ever use `chitra_test`. Migrate it once before the first run.
+For Google sign-in, add the redirect URI `http://localhost:3000/api/auth/callback/google` to your [Google OAuth client](https://console.cloud.google.com/apis/credentials).
+
+## Running tests
+
+The tests use only the local `chitra_test` database. Migrate it first, and again after new migrations.
 
 ```sh
+docker compose up -d --wait
 DATABASE_URL=postgresql://chitra:chitra_local_only@127.0.0.1:5440/chitra_test npm run db:migrate
+npm test
+```
+
+In PowerShell:
+
+```powershell
+$env:DATABASE_URL = "postgresql://chitra:chitra_local_only@127.0.0.1:5440/chitra_test"
+npm run db:migrate
+Remove-Item Env:DATABASE_URL
+npm test
+```
+
+Other checks:
+
+```sh
 npm run typecheck
 npm run lint
-npm test
 npm run build
 ```
 
-In PowerShell, set the variable first with `$env:DATABASE_URL = "..."`, then remove it with `Remove-Item Env:DATABASE_URL`.
+## Deployment
 
-## 🚢 Deployment
+The web app and the worker are deployed separately.
 
-- **Database:** create a Neon database with PostgreSQL 17, the same major version as local development. Set `DATABASE_URL` and run `npm run db:migrate` against it.
-- **Web app:** set the variables from `.env.example` on your host, with your public address in `BETTER_AUTH_URL` and the production Trigger.dev key.
-- **Worker:** run `npx trigger.dev@4.9.3 deploy` with `TRIGGER_PROJECT_REF` set. In Trigger.dev, set `DATABASE_URL`, the `AWS_*` variables, `AI_GATEWAY_API_KEY` and, if used, the PostHog variables.
-- **Error reports (optional):** set `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST`. In your PostHog project, turn on "Discard client IP data". Error messages are never sent.
+1. **Database:** create a [Neon](https://neon.com) database with PostgreSQL 17. Run `npm run db:migrate` with its `DATABASE_URL`.
+2. **Storage:** create a private [R2](https://developers.cloudflare.com/r2/) bucket. Set `AWS_ENDPOINT_URL` to `https://<account-id>.r2.cloudflarestorage.com`.
+3. **Web app:** set the environment variables on your host. Use your public address in `BETTER_AUTH_URL` and the production Trigger.dev key. Run `npm run build`, then `npm run start`.
+4. **Worker:** set `TRIGGER_PROJECT_REF`, then run `npx trigger.dev@4.9.3 deploy`. In Trigger.dev, set `DATABASE_URL`, the `AWS_*` variables, `AI_GATEWAY_API_KEY` and any PostHog variables.
+5. **Error reports (optional):** set the PostHog variables. In PostHog, turn on "Discard client IP data". Error messages are never sent.
 
-## ⚠️ Before launch
+## Before launch
 
-- **Client IP for rate limits.** Limits are counted per IP from the `x-forwarded-for` header, which a client can fake. Run the app behind a reverse proxy that overwrites it.
+- **Client IP for rate limits.** Limits use the `x-forwarded-for` header, which a client can fake. Run the app behind a reverse proxy that overwrites it.
 - **No email verification.** Anyone can sign up with any email address while sign-up is open.
 - **No password reset.** A user who forgets their password cannot get back in.
 - **No limit on generations.** Every signed-in user spends your AI Gateway credit.
-- **Large uploads.** Files up to 100 MB pass through the web server. Hosts with a small request limit, such as Vercel (4.5 MB), will reject them.
+- **Large uploads.** Files up to 100 MB pass through the web server. Some hosts have a much smaller request limit and will reject them.
 
-## 📄 License
+## Roadmap
 
-[MIT](LICENSE) © 2026 Antonio Erdeljac
+These are planned. They do not work yet.
+
+1. UI redesign.
+2. User API keys, so each user pays for their own generations.
+3. Security work and launch.
+
+## Contributing
+
+Open an issue before a large change. Run the tests and other checks before a pull request. Show the SQL for any new database migration. Never commit `.env.local` or real keys.
+
+## Security
+
+Do not report security problems in a public issue. Use **Report a vulnerability** on the repository's [Security tab](https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio/security).
+
+## Licence
+
+Built and maintained by Ashutosh Kumar Rao. Released under the MIT License. See [LICENSE](LICENSE) for all copyright notices.
