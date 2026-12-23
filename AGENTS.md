@@ -20,7 +20,7 @@ In the pull request, map each UI change to its Paper screen and its Mobbin refer
 
 ## Data
 
-All data is test data. No backwards compatibility is needed, and database migrations run without asking.
+All data is test data. No backwards compatibility is needed. Before every database migration, show the SQL and wait for approval before running it.
 
 ## Building blocks
 
