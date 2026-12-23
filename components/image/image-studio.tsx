@@ -1,22 +1,25 @@
 "use client"
 
 import { useState } from "react"
-import { DownloadIcon, MinusIcon, PlusIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
+import { DownloadIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 
+import { ExamplePrompts } from "@/components/example-prompts"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { MediaViewer } from "@/components/studio/media-viewer"
 import { OptionSelect } from "@/components/studio/option-select"
 import { RunStatus } from "@/components/studio/run-status"
 import { UploadSlot } from "@/components/studio/upload-slot"
+import { Rail, StudioLayout } from "@/components/studio/studio-layout"
+import { PanelTitle, ToolHeading } from "@/components/studio/tool-heading"
+import { Panel, PanelHeader } from "@/components/video/panel"
 import { Button, buttonVariants } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty"
 import { Spinner } from "@/components/ui/spinner"
-import { Textarea } from "@/components/ui/textarea"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupTextarea,
+} from "@/components/ui/input-group"
+import { Label } from "@/components/ui/label"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   IMAGE_ASPECT_RATIOS,
@@ -25,6 +28,7 @@ import {
   getImageModel,
   type ImageAspectRatio,
 } from "@/lib/catalog"
+import { EXAMPLE_PROMPTS } from "@/lib/examples"
 import type { ImageSettings, Job } from "@/lib/generation"
 import { removeJob, useJobs } from "@/lib/jobs"
 import { usePickedPrompt } from "@/lib/studio-draft"
@@ -102,7 +106,7 @@ function JobTiles({ job }: { job: Job }) {
               ) : (
                 <>
                   <Spinner className="size-9 text-primary" />
-                  <p className="font-heading text-sm font-bold uppercase">Generating</p>
+                  <p className="text-sm font-semibold">Generating</p>
                   <p className="text-xs text-muted-foreground">
                     {model} · {settings.aspectRatio}
                   </p>
@@ -153,7 +157,7 @@ function JobTiles({ job }: { job: Job }) {
   ))
 }
 
-/** Create Image: the user's images, with the prompt bar over them. */
+/** Create Image: the controls, and beside them the user's images. */
 export function ImageStudio() {
   const jobs = useJobs("image")
   const [prompt, setPrompt] = useState("")
@@ -175,45 +179,32 @@ export function ImageStudio() {
     references: attached.map((reference) => reference.key),
   }
 
-  return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
-      {jobs.length === 0 ? (
-        <Empty className="flex-1 pb-64 sm:pb-48">
-          <EmptyHeader>
-            <EmptyTitle className="font-heading text-2xl font-bold uppercase">
-              Start creating images
-            </EmptyTitle>
-            <EmptyDescription>
-              Describe a scene, character, mood or style. Add a reference image
-              to edit it instead.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <ScrollArea className="min-h-0 flex-1">
-          <ul className="mx-auto flex w-full max-w-page flex-wrap items-start gap-1.5 px-4 pt-1 pb-72 [--row:130px] sm:pb-56 sm:[--row:240px]">
-            {jobs.map((job) => (
-              <JobTiles key={job.id} job={job} />
-            ))}
-            {/* Takes up what is left of the last row, so its tiles keep the row height. */}
-            <li aria-hidden="true" className="h-0 grow-[1000]" />
-          </ul>
-        </ScrollArea>
-      )}
+  function fill(text: string) {
+    setPrompt(text)
+    document.getElementById("image-prompt")?.focus()
+  }
 
-      <div className="absolute inset-x-3 bottom-3 mx-auto flex max-w-230 gap-3 rounded-[20px] border border-white/10 bg-card p-3 max-sm:flex-col sm:inset-x-4 sm:bottom-7 sm:gap-3.5 sm:p-3.5 shadow-[0_20px_60px_rgb(0_0_0/60%)]">
-        <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-          <div className="flex items-start gap-3">
+  return (
+    <StudioLayout>
+      <Rail>
+        <ToolHeading>Create image</ToolHeading>
+
+        <section className="flex shrink-0 flex-col gap-2 rounded-xl border bg-card p-2.5">
+          <div className="flex items-center justify-between text-xs/4">
+            <h2 className="font-semibold">Reference images</h2>
+            <span className="text-muted-foreground">
+              {model.maxReferences === 0 ? "Not on this model" : `Optional, ${attached.length} of ${model.maxReferences}`}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
             {attached.map((reference, index) => (
               <UploadSlot
                 key={reference.key}
                 kind="image"
                 label="Reference"
                 value={reference}
-                onChange={() =>
-                  setReferences(references.filter((_, at) => at !== index))
-                }
-                className="size-14 shrink-0 p-0 [&>span]:hidden"
+                onChange={() => setReferences(references.filter((_, at) => at !== index))}
+                className="size-16 shrink-0 p-0 [&>span]:hidden"
               />
             ))}
             {attached.length < model.maxReferences && (
@@ -221,80 +212,88 @@ export function ImageStudio() {
                 // A fresh slot after each upload.
                 key={attached.length}
                 kind="image"
-                label=""
+                label={attached.length === 0 ? "Add an image to edit it" : ""}
                 value={null}
-                onChange={(upload) =>
-                  upload && setReferences([...attached, upload])
-                }
-                className="size-14 shrink-0 gap-0"
+                onChange={(upload) => upload && setReferences([...attached, upload])}
+                className={attached.length === 0 ? "h-24 w-full" : "size-16 shrink-0 gap-0"}
               />
             )}
-            <Textarea
-              value={prompt}
-              onChange={(event) => setPrompt(event.target.value)}
-              placeholder={
-                attached.length > 0
-                  ? "Describe how to change the reference"
-                  : "Describe the scene you imagine"
-              }
-              aria-label="Prompt"
-              className="max-h-32 min-h-16 flex-1 resize-none border-0 bg-transparent px-0 py-1 text-sm/5.25 shadow-none placeholder:text-faint focus-visible:ring-0 md:text-sm/5.25 dark:bg-transparent"
-            />
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <OptionSelect
-              label="Model"
-              value={model.id}
-              onValueChange={setModelId}
-              options={IMAGE_MODELS.map((candidate) => ({
-                value: candidate.id,
-                label: candidate.name,
-                description: candidate.description,
-              }))}
-              className="w-auto gap-2 rounded-[9px] border-transparent text-xs data-[size=default]:h-8 dark:bg-secondary"
-            />
-            <OptionSelect
-              label="Aspect ratio"
-              value={aspectRatio}
-              onValueChange={setAspectRatio}
-              options={IMAGE_ASPECT_RATIOS.map((value) => ({ value, label: value }))}
-              className="w-auto gap-2 rounded-[9px] border-transparent text-xs data-[size=default]:h-8 dark:bg-secondary"
-            />
-            <div className="flex h-8 items-center gap-1 rounded-[9px] bg-secondary px-1 text-xs font-semibold">
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label="Fewer images"
-                disabled={count <= 1}
-                onClick={() => setCount(count - 1)}
-              >
-                <MinusIcon />
-              </Button>
-              <span aria-live="polite" className="tabular-nums">
-                {count}/{IMAGE_MAX_COUNT}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label="More images"
-                disabled={count >= IMAGE_MAX_COUNT}
-                onClick={() => setCount(count + 1)}
-              >
-                <PlusIcon />
-              </Button>
-            </div>
-            {model.maxReferences === 0 && (
-              <p className="text-xs text-faint">This model works from a prompt only</p>
-            )}
-          </div>
+        </section>
+
+        <InputGroup className="min-h-42 shrink-0 rounded-xl">
+          <InputGroupAddon align="block-start" className="px-3 pt-3">
+            <Label htmlFor="image-prompt" className="text-xs/4 text-muted-foreground">
+              Prompt
+            </Label>
+          </InputGroupAddon>
+          <InputGroupTextarea
+            id="image-prompt"
+            value={prompt}
+            onChange={(event) => setPrompt(event.target.value)}
+            placeholder={attached.length > 0 ? "Describe how to change the reference" : "Describe the scene you imagine"}
+            className="px-3 py-1.5 text-sm/5.25 placeholder:text-faint md:text-sm/5.25"
+          />
+        </InputGroup>
+
+        <OptionSelect
+          stacked
+          label="Model"
+          value={model.id}
+          onValueChange={setModelId}
+          options={IMAGE_MODELS.map((candidate) => ({
+            value: candidate.id,
+            label: candidate.name,
+            description: candidate.description,
+          }))}
+        />
+
+        <div className="grid shrink-0 grid-cols-2 gap-2">
+          <OptionSelect
+            label="Aspect ratio"
+            value={aspectRatio}
+            onValueChange={setAspectRatio}
+            options={IMAGE_ASPECT_RATIOS.map((value) => ({ value, label: value }))}
+          />
+          <OptionSelect
+            label="Number of images"
+            value={count}
+            onValueChange={setCount}
+            options={Array.from({ length: IMAGE_MAX_COUNT }, (_, index) => ({
+              value: index + 1,
+              label: index === 0 ? "1 image" : `${index + 1} images`,
+            }))}
+          />
         </div>
+
         <GenerateButton
-          tall
           settings={prompt.trim() ? settings : null}
           estimate={count * model.usdPerImage}
+          missing="Add a prompt to generate"
           onStarted={() => setPrompt("")}
         />
-      </div>
-    </div>
+      </Rail>
+
+      <Panel>
+        <PanelHeader>
+          <PanelTitle>History</PanelTitle>
+        </PanelHeader>
+        <ScrollArea className="min-h-0 flex-1">
+          {jobs.length === 0 ? (
+            <div className="px-4 pt-6 pb-8">
+              <ExamplePrompts prompts={EXAMPLE_PROMPTS.image} onPick={fill} />
+            </div>
+          ) : (
+            <ul className="flex flex-wrap items-start gap-1.5 px-4 pb-4 [--row:130px] sm:[--row:220px]">
+              {jobs.map((job) => (
+                <JobTiles key={job.id} job={job} />
+              ))}
+              {/* Takes up what is left of the last row, so its tiles keep the row height. */}
+              <li aria-hidden="true" className="h-0 grow-[1000]" />
+            </ul>
+          )}
+        </ScrollArea>
+      </Panel>
+    </StudioLayout>
   )
 }

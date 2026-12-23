@@ -5,18 +5,14 @@ import { DownloadIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 
 import { ClipPlayer } from "@/components/audio/clip-player"
 import { Rail, StudioLayout } from "@/components/studio/studio-layout"
+import { ExamplePrompts } from "@/components/example-prompts"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { formatTimestamp } from "@/components/studio/job-meta"
 import { OptionSelect } from "@/components/studio/option-select"
 import { RunStatus } from "@/components/studio/run-status"
+import { PanelTitle, ToolHeading } from "@/components/studio/tool-heading"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty"
 import {
   InputGroup,
   InputGroupAddon,
@@ -34,12 +30,13 @@ import {
   getSpeechModel,
   getVoice,
 } from "@/lib/catalog"
+import { EXAMPLE_PROMPTS } from "@/lib/examples"
 import type { AudioSettings, Job } from "@/lib/generation"
 import { removeJob, useJobs } from "@/lib/jobs"
 import { usePickedPrompt } from "@/lib/studio-draft"
 import { cn } from "@/lib/utils"
 
-const clipClass = "flex min-h-33 shrink-0 items-center gap-4.5 rounded-xl border px-4.5 py-4"
+const clipClass = "flex min-h-33 shrink-0 items-center gap-4.5 rounded-xl border px-4.5 py-4 max-sm:flex-wrap"
 
 function Clip({ job }: { job: Job }) {
   const settings = job.settings as AudioSettings
@@ -78,7 +75,7 @@ function Clip({ job }: { job: Job }) {
             <>
               <Spinner className="size-11 shrink-0 text-primary" />
               <div className="flex flex-col gap-1.5">
-                <p className="font-heading text-[15px] font-bold uppercase">
+                <p className="text-[15px] font-semibold">
                   {lost ? "Lost the connection" : (step ?? "Starting")}
                 </p>
                 <p className="text-[13px] text-muted-foreground">
@@ -103,7 +100,7 @@ function Clip({ job }: { job: Job }) {
         </p>
       </div>
       <div className="flex w-37.5 shrink-0 flex-col gap-2">
-        <p className="font-heading text-[15px] font-bold text-primary uppercase">
+        <p className="text-[15px] font-semibold text-primary">
           {voice?.name}
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -149,14 +146,15 @@ export function AudioStudio() {
     voice,
   }
 
+  function fill(text: string) {
+    setScript(text)
+    document.getElementById("script")?.focus()
+  }
+
   return (
     <StudioLayout>
       <Rail>
-        <div className="flex shrink-0 border-b">
-          <h1 className="flex h-9 items-center border-b-2 border-primary text-sm font-semibold">
-            Text to Speech
-          </h1>
-        </div>
+        <ToolHeading>Text to speech</ToolHeading>
 
         <InputGroup className="min-h-50 shrink-0 rounded-xl">
           <InputGroupAddon align="block-start" className="px-3 pt-3">
@@ -201,7 +199,7 @@ export function AudioStudio() {
                   style={{ backgroundColor: candidate.color }}
                 />
                 <span className="flex min-w-0 flex-col items-start gap-px">
-                  <span className="font-heading text-[13px] font-bold uppercase group-aria-pressed/voice:text-primary">
+                  <span className="text-[13px] font-semibold group-aria-pressed/voice:text-primary">
                     {candidate.name}
                   </span>
                   <span className="truncate text-[11px] font-normal text-muted-foreground">
@@ -227,25 +225,21 @@ export function AudioStudio() {
 
         <GenerateButton
           settings={settings.prompt ? settings : null}
+          missing="Add a script to generate"
           onStarted={() => setScript("")}
         />
       </Rail>
 
       <Panel>
         <PanelHeader>
-          <h2 className="font-heading text-lg/5.5 font-bold uppercase">History</h2>
+          <PanelTitle>History</PanelTitle>
         </PanelHeader>
         {jobs.length === 0 ? (
-          <Empty className="flex-1">
-            <EmptyHeader>
-              <EmptyTitle className="font-heading font-bold uppercase">
-                Ready to give your scene a voice?
-              </EmptyTitle>
-              <EmptyDescription>
-                Voiceovers you record show up here.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="px-4 pt-6 pb-8">
+              <ExamplePrompts prompts={EXAMPLE_PROMPTS.audio} onPick={fill} />
+            </div>
+          </ScrollArea>
         ) : (
           <ScrollArea className="min-h-0 flex-1">
             <ul className="flex flex-col gap-2.5 px-4 pb-4">
