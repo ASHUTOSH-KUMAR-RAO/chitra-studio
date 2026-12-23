@@ -102,8 +102,8 @@ export async function startJob(settings: GenerationSettings) {
 }
 
 /**
- * Deletes a generation and its files. A run still working on it discards its
- * result.
+ * Deletes a generation and its files. A pending one has its run
+ * cancelled.
  */
 export async function removeJob(kind: GenerationKind, id: string) {
   bump(kind)

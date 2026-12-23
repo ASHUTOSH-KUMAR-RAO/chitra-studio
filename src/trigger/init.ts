@@ -43,3 +43,9 @@ tasks.onWait(async () => {
 tasks.onComplete(async () => {
   await Sentry.flush(2000)
 })
+
+// A cancelled run gets up to 30 seconds to finish, so one that is already
+// saving a result can see its row is gone and delete the files.
+tasks.onCancel(async ({ runPromise }) => {
+  await runPromise.catch(() => {})
+})
