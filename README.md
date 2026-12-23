@@ -120,6 +120,7 @@ Open [localhost:3000](http://localhost:3000), sign in and create an organization
 ## 🚢 Deployment
 
 - Deploy the web app and the Trigger.dev tasks separately. Use the production Trigger.dev key on the web server and run the migrations against your production database.
+- For a Neon production database, choose PostgreSQL 17, the same major version as local development.
 - Point Clerk's billing webhook at `/api/webhooks/clerk` and set `CLERK_WEBHOOK_SIGNING_SECRET` on the web server. The [webhook handler](app/api/webhooks/clerk/route.ts) lists the subscription events to enable.
 - For optional Sentry monitoring, set `NEXT_PUBLIC_SENTRY_DSN` and `SENTRY_DSN`. Replace the organization and project in [next.config.ts](next.config.ts) before configuring `SENTRY_AUTH_TOKEN` for source maps.
 

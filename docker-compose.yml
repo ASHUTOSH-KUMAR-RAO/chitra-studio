@@ -1,0 +1,31 @@
+# Local development only. Production uses Neon through DATABASE_URL.
+name: chitra-studio
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: chitra
+      POSTGRES_PASSWORD: chitra_local_only
+      POSTGRES_DB: chitra_dev
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    configs:
+      - source: create-test-db
+        target: /docker-entrypoint-initdb.d/create-test-db.sql
+    healthcheck:
+      # TCP, so it stays unhealthy while the first-run setup is still running.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U chitra -d chitra_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+configs:
+  # Runs only when the volume is empty.
+  create-test-db:
+    content: CREATE DATABASE chitra_test;
+
+volumes:
+  db-data:
