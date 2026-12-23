@@ -23,7 +23,6 @@ import {
   IMAGE_MAX_COUNT,
   IMAGE_MODELS,
   getImageModel,
-  toCredits,
   type ImageAspectRatio,
 } from "@/lib/catalog"
 import type { ImageSettings, Job } from "@/lib/generation"
@@ -78,7 +77,7 @@ function JobTiles({ job }: { job: Job }) {
       >
         <TriangleAlertIcon aria-hidden="true" className="size-7 text-destructive" />
         <p className="text-xs/4.5 text-muted-foreground">
-          {job.error} Your credits were refunded.
+          {job.error}
         </p>
         <RemoveButton job={job} />
       </li>
@@ -249,7 +248,6 @@ export function ImageStudio() {
                 value: candidate.id,
                 label: candidate.name,
                 description: candidate.description,
-                price: { credits: toCredits(candidate.usdPerImage) },
               }))}
               className="w-auto gap-2 rounded-[9px] border-transparent text-xs data-[size=default]:h-8 dark:bg-secondary"
             />
@@ -291,7 +289,7 @@ export function ImageStudio() {
         <GenerateButton
           tall
           settings={prompt.trim() ? settings : null}
-          estimate={toCredits(count * model.usdPerImage)}
+          estimate={count * model.usdPerImage}
           onStarted={() => setPrompt("")}
         />
       </div>

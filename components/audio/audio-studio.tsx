@@ -31,10 +31,8 @@ import {
   SPEECH_MAX_CHARS,
   SPEECH_MODELS,
   VOICES,
-  formatCredits,
   getSpeechModel,
   getVoice,
-  toCredits,
 } from "@/lib/catalog"
 import type { AudioSettings, Job } from "@/lib/generation"
 import { removeJob, useJobs } from "@/lib/jobs"
@@ -64,7 +62,7 @@ function Clip({ job }: { job: Job }) {
       <li className={cn(clipClass, "bg-card")}>
         <TriangleAlertIcon aria-hidden="true" className="size-7 shrink-0 text-destructive" />
         <p className="flex-1 text-[13px]/4.75 text-muted-foreground">
-          {job.error} Your credits were refunded.
+          {job.error}
         </p>
         {remove}
       </li>
@@ -108,18 +106,12 @@ function Clip({ job }: { job: Job }) {
           {voice?.name}
         </p>
         <div className="flex flex-wrap gap-1.5">
-          {[
-            getSpeechModel(settings.model)?.name ?? settings.model,
-            formatCredits(job.credits),
-          ].map((spec) => (
-            <Badge
-              key={spec}
-              variant="secondary"
-              className="h-6 rounded-sm bg-muted px-2 text-[11px] text-soft"
-            >
-              {spec}
-            </Badge>
-          ))}
+          <Badge
+            variant="secondary"
+            className="h-6 rounded-sm bg-muted px-2 text-[11px] text-soft"
+          >
+            {getSpeechModel(settings.model)?.name ?? settings.model}
+          </Badge>
         </div>
         <p className="text-xs text-faint">{formatTimestamp(job.createdAt)}</p>
       </div>
@@ -228,10 +220,6 @@ export function AudioStudio() {
             value: candidate.id,
             label: candidate.name,
             description: candidate.description,
-            price: {
-              credits: toCredits(1000 * candidate.usdPerChar),
-              suffix: "/ 1k chars",
-            },
           }))}
         />
 

@@ -17,7 +17,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   MARKETING_DURATIONS,
   MARKETING_MODEL,
-  toCredits,
   type AspectRatio,
   type Resolution,
 } from "@/lib/catalog"
@@ -53,7 +52,7 @@ export function MarketingStudio() {
   const [resolution, setResolution] = useState<Resolution>("720p")
 
   // A photo still uploading is not in `products` yet: Generate waits for it,
-  // or the ad would be made, and charged, from the earlier photos alone.
+  // or the ad would be made, and paid for, from the earlier photos alone.
   const settings: MarketingSettings | null =
     products.length > 0 && uploading === 0
       ? {
@@ -176,9 +175,9 @@ export function MarketingStudio() {
         <GenerateButton
           tall
           settings={settings}
-          estimate={toCredits(
-            duration * MARKETING_MODEL.usdPerSecond(resolution, true) + 0.01,
-          )}
+          estimate={
+            duration * MARKETING_MODEL.usdPerSecond(resolution, true) + 0.01
+          }
           onStarted={() => {
             setProducts([])
             setBrief("")

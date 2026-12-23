@@ -4,7 +4,7 @@ import {
 } from "ai"
 import { AbortTaskRunError, metadata, wait } from "@trigger.dev/sdk"
 import { log } from "./log"
-import { and, eq, isNull } from "drizzle-orm"
+import { eq } from "drizzle-orm"
 
 import { getDb, schema } from "@/lib/db"
 import type { GenerationRow, StoredOutput } from "@/lib/db/schema"
@@ -27,9 +27,8 @@ export async function loadGeneration(id: string) {
     .from(schema.generations)
     .where(eq(schema.generations.id, id))
 
-  // The member removed it before the run started. Stopping here fails the
-  // run, which refunds a row that was kept and does nothing for one that was not.
-  if (!row || row.removedAt) {
+  // The member removed it before the run started.
+  if (!row) {
     throw new AbortTaskRunError("The generation was removed.")
   }
   return row
@@ -45,7 +44,7 @@ export function referenceUrl(key: string) {
   return signUrl(key, { expiresIn: REFERENCE_LINK_TTL })
 }
 
-/** Shared `onFailure`: record the error and give the credits back. */
+/** Shared `onFailure`: record the error. */
 export async function settleFailure({
   payload,
   error,
@@ -63,7 +62,7 @@ export type GeneratedFile = { body: Uint8Array; contentType: string }
 
 /**
  * Copies the results into the bucket and marks the generation completed. The
- * generation is already paid for by now, so each upload tries a few times.
+ * provider has already been paid by now, so each upload tries a few times.
  */
 export async function completeGeneration(row: GenerationRow, files: GeneratedFile[]) {
   const outputs: StoredOutput[] = files.map((file, index) => ({
@@ -103,17 +102,11 @@ export async function completeGeneration(row: GenerationRow, files: GeneratedFil
   const updated = await db
     .update(schema.generations)
     .set({ status: "completed", outputs, completedAt: new Date() })
-    .where(
-      and(eq(schema.generations.id, row.id), isNull(schema.generations.removedAt))
-    )
+    .where(eq(schema.generations.id, row.id))
     .returning({ id: schema.generations.id })
 
-  // The member removed the generation while it was running: drop the result
-  // and the row that was kept for the run.
-  if (updated.length === 0) {
-    await discard()
-    await db.delete(schema.generations).where(eq(schema.generations.id, row.id))
-  }
+  // The member removed the generation while it was running: drop the result.
+  if (updated.length === 0) await discard()
 
   return { generationId: row.id, outputs: outputs.length }
 }

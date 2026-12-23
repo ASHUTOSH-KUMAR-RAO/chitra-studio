@@ -1,4 +1,3 @@
-import { getBalance } from "@/lib/credits"
 import { requireMember } from "@/lib/server/session"
 import {
   UPLOAD_TTL_MS,
@@ -37,29 +36,26 @@ export async function POST(request: Request) {
   const file = form?.get("file")
 
   if (!(file instanceof File)) {
-    return Response.json({ error: "Attach a file." }, { status: 400 })
+    return Response.json({ error: "Attach a file.", code: "missing_file" }, { status: 400 })
   }
 
   const limit = LIMITS[file.type]
   if (!limit) {
     return Response.json(
-      { error: "Use a JPEG, PNG or WebP image, or an MP4 or MOV clip." },
+      {
+        error: "Use a JPEG, PNG or WebP image, or an MP4 or MOV clip.",
+        code: "unsupported_type",
+      },
       { status: 415 }
     )
   }
   if (file.size > limit) {
     return Response.json(
-      { error: `That file is over the ${limit / MB} MB limit.` },
+      {
+        error: `That file is over the ${limit / MB} MB limit.`,
+        code: "file_too_large",
+      },
       { status: 413 }
-    )
-  }
-
-  // Storage is paid for by generations, so an organization that cannot
-  // start one has no use for a reference, and no allowance to store it.
-  if ((await getBalance(member.orgId)) <= 0) {
-    return Response.json(
-      { error: "Add credits to upload references.", code: "insufficient_credits" },
-      { status: 402 }
     )
   }
 
@@ -75,6 +71,7 @@ export async function POST(request: Request) {
       {
         error:
           "Your organization has reached its limit for reference uploads. They clear a day after they are added.",
+        code: "upload_quota",
       },
       { status: 429 }
     )

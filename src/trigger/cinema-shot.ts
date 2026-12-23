@@ -40,7 +40,7 @@ function rig(settings: CinemaSettings) {
 
 /**
  * Step one: a director model folds the scene and the rig into one shot
- * description. The shot is already paid for, so if this fails the scene is
+ * description. If this fails, the scene is
  * used as written, with the rig listed under it.
  */
 async function writeShot(settings: CinemaSettings, directions: string[]) {
@@ -62,7 +62,7 @@ async function writeShot(settings: CinemaSettings, directions: string[]) {
 
 /**
  * Cinema Studio: a scene shot on a chosen camera, lens, movement and light.
- * The route handler has already charged for it and created the row; this
+ * The route handler has already created the row; this
  * writes the shot, generates it, stores it and records how the run ended.
  */
 export const cinemaShotTask = task({

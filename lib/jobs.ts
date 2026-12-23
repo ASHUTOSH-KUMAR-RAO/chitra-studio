@@ -4,7 +4,6 @@ import { useEffect, useSyncExternalStore } from "react"
 import { useAuth } from "@clerk/nextjs"
 import * as Sentry from "@sentry/nextjs"
 
-import { refreshCredits } from "@/lib/credits-store"
 import type { GenerationKind, GenerationSettings, Job } from "@/lib/generation"
 
 export type { Job }
@@ -47,10 +46,9 @@ export async function refreshJobs(kind: GenerationKind) {
   }
 }
 
-/** Called when a run ends: its result, and any refund, are now on the server. */
+/** Called when a run ends: its result is now on the server. */
 export function settleJobs(kind: GenerationKind) {
   void refreshJobs(kind)
-  void refreshCredits()
 }
 
 /** The active organization's generations of one kind, newest first. */
@@ -73,14 +71,7 @@ export function useJobs(kind: GenerationKind) {
   )
 }
 
-export class StartError extends Error {
-  constructor(
-    message: string,
-    public code?: string
-  ) {
-    super(message)
-  }
-}
+export class StartError extends Error {}
 
 /** Typing this as the prompt logs a demo warning to Sentry. */
 const DEMO_PROMPT = "sentry demo"
@@ -98,25 +89,21 @@ export async function startJob(settings: GenerationSettings) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(settings),
   })
-  const result: { job?: Job; error?: string; code?: string } = await response
+  const result: { job?: Job; error?: string } = await response
     .json()
     .catch(() => ({}))
 
   if (!response.ok || !result.job) {
-    throw new StartError(
-      result.error ?? "Could not start the generation.",
-      result.code
-    )
+    throw new StartError(result.error ?? "Could not start the generation.")
   }
 
   bump(settings.kind)
   setJobs(settings.kind, [result.job, ...(jobs.get(settings.kind) ?? EMPTY)])
-  void refreshCredits()
 }
 
 /**
- * Deletes a generation and its files. A pending one is hidden instead: a run
- * that has started still finishes, and one that has not is refunded.
+ * Deletes a generation and its files. A run still working on it discards its
+ * result.
  */
 export async function removeJob(kind: GenerationKind, id: string) {
   bump(kind)

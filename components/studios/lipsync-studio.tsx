@@ -13,7 +13,6 @@ import {
   LIPSYNC_MODELS,
   getLipsyncModel,
   lipsyncDurations,
-  toCredits,
   type AspectRatio,
   type Resolution,
 } from "@/lib/catalog"
@@ -135,13 +134,6 @@ export function LipsyncStudio() {
                 value: candidate.id,
                 label: candidate.name,
                 description: candidate.description,
-                price: {
-                  prefix: "from",
-                  credits: toCredits(
-                    lipsyncDurations(candidate)[0] *
-                      candidate.usdPerSecond(candidate.resolutions[0], true)
-                  ),
-                },
               }))}
               className={pillSelectClass}
             />
@@ -188,7 +180,7 @@ export function LipsyncStudio() {
         <GenerateButton
           tall
           settings={settings}
-          estimate={toCredits(duration * model.usdPerSecond(resolution, true))}
+          estimate={duration * model.usdPerSecond(resolution, true)}
           onStarted={() => {
             setScript("")
             router.push("/studios/lipsync/generations")

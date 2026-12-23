@@ -43,16 +43,15 @@ I built OpenStudio with Claude Code, starting with the screens in [this Paper fi
 - 📦 **Marketing Studio** — Upload a product photo and choose an ad format.
 - 🎥 **Video editing** — Transfer motion from a reference clip or swap an object.
 - 🖼️ **Image and audio generation** — Generate stills and voiceovers in the same workspace.
-- 👥 **Team credits** — Share a balance across an organization and refund failed generations automatically.
 
 ## 🧱 Built with
 
 | Tool | How I used it |
 | --- | --- |
 | Next.js 16 and React 19 | The studio interface and API routes |
-| AI SDK and AI Gateway | [Models and credit costs](lib/catalog.ts) for each generation |
+| AI SDK and AI Gateway | [Models and provider prices](lib/catalog.ts) for each generation |
 | [Trigger.dev](https://cwa.run/trigger-3) | [Background jobs](src/trigger/) that keep running when you close the tab |
-| [Clerk](https://cwa.run/clerk) | Sign-in, organizations and subscriptions backed by a [credit ledger](lib/credits.ts) |
+| [Clerk](https://cwa.run/clerk) | Sign-in and organizations |
 | [Railway](https://cwa.run/railway) | App hosting, [Postgres with Drizzle](lib/db/schema.ts) and [private media storage](lib/storage.ts) |
 | [Sentry](https://cwa.run/sentry) | Error tracking in the web app and generation tasks |
 | [Firecrawl](https://cwa.run/firecrawl) and [Greptile](https://cwa.run/greptile) | Research during development and pull request reviews |
@@ -69,10 +68,10 @@ npm ci
 
 ### 1. Set up your services
 
-- **Clerk** — Enable Organizations and require users to join or create one. For generation credits, enable organization billing and create plans with the slugs `studio` and `scale`. Use Clerk's test mode for local subscriptions.
+- **Clerk** — Enable Organizations and require users to join or create one.
 - **Railway** — Create a PostgreSQL database and a private S3-compatible bucket. Use a database URL reachable from your machine and your worker.
 - **Trigger.dev** — Create a project and replace the `project` value in [trigger.config.ts](trigger.config.ts) with your project reference.
-- **AI Gateway** — Create a Vercel AI Gateway key. Generating media can incur real costs, even when Clerk billing is in test mode.
+- **AI Gateway** — Create a Vercel AI Gateway key. Generating media incurs real costs.
 
 ### 2. Configure the environment
 
@@ -115,13 +114,12 @@ In a second terminal, start the Trigger.dev worker from the same directory.
 npx trigger.dev@4.9.3 dev --env-file .env.local
 ```
 
-Open [localhost:3000](http://localhost:3000), sign in and create an organization. If your balance is zero, choose a test plan on the [pricing page](http://localhost:3000/pricing). Generate a clip from the Video tab and follow the run in Trigger.dev.
+Open [localhost:3000](http://localhost:3000), sign in and create an organization. Generate a clip from the Video tab and follow the run in Trigger.dev.
 
 ## 🚢 Deployment
 
 - Deploy the web app and the Trigger.dev tasks separately. Use the production Trigger.dev key on the web server and run the migrations against your production database.
 - For a Neon production database, choose PostgreSQL 17, the same major version as local development.
-- Point Clerk's billing webhook at `/api/webhooks/clerk` and set `CLERK_WEBHOOK_SIGNING_SECRET` on the web server. The [webhook handler](app/api/webhooks/clerk/route.ts) lists the subscription events to enable.
 - For optional Sentry monitoring, set `NEXT_PUBLIC_SENTRY_DSN` and `SENTRY_DSN`. Replace the organization and project in [next.config.ts](next.config.ts) before configuring `SENTRY_AUTH_TOKEN` for source maps.
 
 ## 📄 License

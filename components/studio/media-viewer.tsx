@@ -24,7 +24,6 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   EDIT_MODES,
-  formatCredits,
   getImageModel,
   getVideoModel,
 } from "@/lib/catalog"
@@ -258,7 +257,7 @@ export function MediaViewer({ job, index, onIndexChange }: MediaViewerProps) {
                     {title}
                   </DialogTitle>
                   <DialogDescription className="text-xs/4">
-                    {type} · {formatCredits(job.credits)}
+                    {type}
                   </DialogDescription>
                 </div>
                 <DialogClose

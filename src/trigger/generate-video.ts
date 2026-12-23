@@ -16,7 +16,7 @@ import {
 
 /**
  * Rewrites a short idea into a fuller shot description. The generation is
- * already paid for, so if this fails the member's own prompt is used.
+ * already started, so if this fails the member's own prompt is used.
  */
 async function enhance(prompt: string) {
   try {
@@ -35,7 +35,7 @@ async function enhance(prompt: string) {
 
 /**
  * Create Video: text to video, or image to video when frames are pinned.
- * The route handler has already charged for it and created the row; this
+ * The route handler has already created the row; this
  * generates the clip, stores it and records how the run ended.
  */
 export const generateVideoTask = task({

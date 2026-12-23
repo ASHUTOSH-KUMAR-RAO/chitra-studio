@@ -4,7 +4,6 @@ import { Trash2Icon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { formatCredits } from "@/lib/catalog"
 import type { Job } from "@/lib/generation"
 import { removeJob } from "@/lib/jobs"
 import { cn } from "@/lib/utils"
@@ -36,7 +35,7 @@ export function JobMeta({ job, title, specs, className }: JobMetaProps) {
       )}
       <p className="text-[13px]/4 font-semibold">{title}</p>
       <ul className="flex flex-wrap gap-1.5">
-        {[...specs, formatCredits(job.credits)].map((spec) => (
+        {specs.map((spec) => (
           <li key={spec}>
             <Badge
               variant="secondary"

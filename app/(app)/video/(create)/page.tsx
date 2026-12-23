@@ -105,7 +105,7 @@ export default function CreateVideoPage() {
 
             <Step
               title="Get video"
-              description="Generate uses your organization's credits; the cost shows on the button"
+              description="Generate shows the estimated cost before you start"
             >
               <div
                 aria-hidden="true"

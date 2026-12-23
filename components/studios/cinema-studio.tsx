@@ -33,7 +33,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { Toggle } from "@/components/ui/toggle"
 import { CINEMA_MODEL, type AspectRatio, type Resolution } from "@/lib/catalog"
-import { creditCost, type CinemaSettings } from "@/lib/generation"
+import { estimateUsd, type CinemaSettings } from "@/lib/generation"
 import { pickedGenre } from "@/lib/studio-draft"
 import {
   CINEMA_APERTURES,
@@ -454,9 +454,9 @@ export function CinemaStudio() {
           <GenerateButton
             tall
             // A frame still uploading is not in the settings yet: wait for it,
-            // or the shot would be generated, and charged, without it.
+            // or the shot would be generated, and paid for, without it.
             settings={prompt.trim() && !uploadingFrame ? settings : null}
-            estimate={creditCost(settings)}
+            estimate={estimateUsd(settings)}
             onStarted={() => setPrompt("")}
           />
         </Composer>

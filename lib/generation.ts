@@ -16,7 +16,6 @@ import {
   getVideoModel,
   getVoice,
   lipsyncDurations,
-  toCredits,
   type AspectRatio,
   type EditMode,
   type ImageAspectRatio,
@@ -159,7 +158,6 @@ export type Job = {
   /** Clerk id of the member who started it. */
   userId: string
   settings: GenerationSettings
-  credits: number
   createdAt: number
   status: "pending" | "completed" | "error"
   /** Permanent links to the stored results, set once the job has completed. */
@@ -181,7 +179,7 @@ export function editDuration(clipDuration: number) {
 
 /**
  * Provider cost of a generation in USD, from list prices. Pinned to the
- * request, so it can be shown before generating and charged when it starts.
+ * request, so it can be shown before generating.
  */
 export function estimateUsd(settings: GenerationSettings) {
   switch (settings.kind) {
@@ -223,10 +221,6 @@ export function estimateUsd(settings: GenerationSettings) {
         0.01
       )
   }
-}
-
-export function creditCost(settings: GenerationSettings) {
-  return toCredits(estimateUsd(settings))
 }
 
 type Body = Record<string, unknown>

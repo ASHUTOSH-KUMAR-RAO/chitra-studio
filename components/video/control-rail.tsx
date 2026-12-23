@@ -21,7 +21,6 @@ import { Toggle } from "@/components/ui/toggle"
 import { RailTabs } from "@/components/video/rail-tabs"
 import {
   VIDEO_MODELS,
-  toCredits,
   type AspectRatio,
   type Resolution,
 } from "@/lib/catalog"
@@ -175,13 +174,6 @@ export function ControlRail() {
           value: candidate.id,
           label: candidate.name,
           description: candidate.description,
-          price: {
-            prefix: "from",
-            credits: toCredits(
-              candidate.durations[0] *
-                candidate.usdPerSecond(candidate.resolutions[0], false)
-            ),
-          },
         }))}
       />
 
@@ -208,7 +200,7 @@ export function ControlRail() {
 
       <GenerateButton
         settings={prompt.trim() ? settings : null}
-        estimate={toCredits(duration * model.usdPerSecond(resolution, audio))}
+        estimate={duration * model.usdPerSecond(resolution, audio)}
         onStarted={() => router.push("/video/history")}
       />
     </Rail>

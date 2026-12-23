@@ -16,7 +16,7 @@ export type RunState = {
 /**
  * Follows a pending job's Trigger.dev run live and hands its state to
  * `children`. The server records how the run ends, so once it is over the
- * jobs and the balance are simply loaded again.
+ * jobs are simply loaded again.
  */
 export function RunStatus({
   job,

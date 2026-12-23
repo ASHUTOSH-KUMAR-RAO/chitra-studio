@@ -3,22 +3,12 @@
  *
  * Capabilities and prices come from the AI Gateway model list
  * (https://ai-gateway.vercel.sh/v1/models). Prices are the provider's list
- * price in USD; credits add our margin on top, see `toCredits`.
+ * price in USD.
  */
 
-/** What one credit sells for, in USD. Plans are priced close to this. */
-export const CREDIT_USD = 0.01
-/** Markup over provider cost. */
-export const MARGIN = 1.3
-
-/** Provider cost plus margin, in whole credits. Nothing is free. */
-export function toCredits(usd: number) {
-  return Math.max(1, Math.ceil((usd * MARGIN) / CREDIT_USD))
-}
-
-/** "1 credit", "1,250 credits". */
-export function formatCredits(credits: number) {
-  return `${credits.toLocaleString()} ${credits === 1 ? "credit" : "credits"}`
+/** "$0.42", or "under $0.01" for tiny amounts. */
+export function formatUsd(usd: number) {
+  return usd < 0.01 ? "under $0.01" : `$${usd.toFixed(2)}`
 }
 
 // ---------------------------------------------------------------- video
