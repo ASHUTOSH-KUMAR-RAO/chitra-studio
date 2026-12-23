@@ -36,6 +36,7 @@ import {
 } from "@/lib/catalog"
 import type { AudioSettings, Job } from "@/lib/generation"
 import { removeJob, useJobs } from "@/lib/jobs"
+import { usePickedPrompt } from "@/lib/studio-draft"
 import { cn } from "@/lib/utils"
 
 const clipClass = "flex min-h-33 shrink-0 items-center gap-4.5 rounded-xl border px-4.5 py-4"
@@ -136,6 +137,7 @@ function Clip({ job }: { job: Job }) {
 export function AudioStudio() {
   const jobs = useJobs("audio")
   const [script, setScript] = useState("")
+  usePickedPrompt("audio", setScript)
   const [voice, setVoice] = useState(VOICES[0].id)
   const [modelId, setModelId] = useState(SPEECH_MODELS[0].id)
 

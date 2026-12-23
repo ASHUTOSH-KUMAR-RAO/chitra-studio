@@ -1,9 +1,11 @@
-import Link from "next/link"
-
 import { Closing } from "@/components/landing/closing"
 import { Faq } from "@/components/landing/faq"
 import { Footer } from "@/components/landing/footer"
+import { Ideas } from "@/components/landing/ideas"
+import { Link } from "@/components/landing/link"
 import { Make, ShowcaseStill } from "@/components/landing/make"
+import { Models } from "@/components/landing/models"
+import { Moves } from "@/components/landing/moves"
 import { OpenSource } from "@/components/landing/open-source"
 import { Reel } from "@/components/landing/reel"
 import { Steps } from "@/components/landing/steps"
@@ -37,9 +39,12 @@ export default function LandingPage() {
         <div className="mx-auto w-full max-w-page">
           <ShowcaseStill />
           <Make />
+          <Moves />
+          <Ideas />
         </div>
         <Studios />
         <div className="mx-auto w-full max-w-page">
+          <Models />
           <Steps />
           <OpenSource />
           <Faq />

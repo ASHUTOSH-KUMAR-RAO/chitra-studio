@@ -24,6 +24,7 @@ import {
   lipsyncMaxChars,
   type LipsyncVoice,
 } from "@/lib/studios"
+import { usePickedPrompt } from "@/lib/studio-draft"
 import type { Upload } from "@/lib/upload"
 import { cn } from "@/lib/utils"
 
@@ -48,6 +49,7 @@ export function LipsyncStudio() {
   const router = useRouter()
   const [portrait, setPortrait] = useState<Upload | null>(null)
   const [script, setScript] = useState("")
+  usePickedPrompt("lipsync", setScript)
   const [voiceId, setVoiceId] = useState(LIPSYNC_VOICES[0].id)
   const [delivery, setDelivery] = useState(LIPSYNC_DELIVERIES[0].id)
   const [modelId, setModelId] = useState(LIPSYNC_MODELS[0].id)

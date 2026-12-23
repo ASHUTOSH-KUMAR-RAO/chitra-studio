@@ -1,6 +1,5 @@
-import Link from "next/link"
-
 import { SceneArt } from "@/components/art/scenes"
+import { Link } from "@/components/landing/link"
 import { cn } from "@/lib/utils"
 
 export const FRAMES = [
@@ -22,16 +21,25 @@ export function Waveform({ className }: { className?: string }) {
   )
 }
 
-/** The three frames, stacked: phones and reduced motion, where nothing splits. */
+/**
+ * The three frames without the split: stacked on a phone, side by side across
+ * the page on a wide screen with reduced motion.
+ */
 export function Make() {
   return (
-    <section aria-labelledby="make-title" className="mx-auto flex max-w-2xl flex-col gap-10 px-4 py-20 sm:px-6 lg:motion-safe:hidden">
-      <h2 id="make-title" className="font-display text-4xl/[1.2]">
+    <section aria-labelledby="make-title" className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-12 sm:px-6 lg:grid lg:max-w-none lg:grid-cols-[52fr_20fr_28fr] lg:items-end lg:gap-6 lg:px-12 lg:motion-safe:hidden">
+      <h2 id="make-title" data-reveal className="font-display text-4xl/[1.2] lg:col-span-3 lg:text-5xl/[1.2]">
         What you can make
       </h2>
       {FRAMES.map((frame, index) => (
-        <Link key={frame.href} href={frame.href} className={cn("group flex flex-col gap-1 rounded-2xl", frame.shape.match(/w-\S+|self-\S+/g))}>
-          <span className={cn("mb-2 flex items-center justify-center overflow-clip rounded-2xl bg-media", frame.shape.match(/aspect-\S+/g))}>
+        <Link
+          key={frame.href}
+          href={frame.href}
+          data-reveal
+          style={{ "--late": index * 8 } as React.CSSProperties}
+          className={cn("group flex flex-col gap-1 rounded-2xl lg:w-full lg:self-end", frame.shape.match(/w-\S+|self-\S+/g))}
+        >
+          <span className={cn("mb-2 flex items-center justify-center overflow-hidden rounded-2xl bg-media [content-visibility:auto]", frame.shape.match(/aspect-\S+/g))}>
             {frame.title === "Voice" ? <Waveform className="px-6" /> : <SceneArt index={index} className="size-full" />}
           </span>
           <span className="text-xl/7 font-semibold group-hover:text-primary">{frame.title}</span>
@@ -45,9 +53,9 @@ export function Make() {
 /** The showcase without motion: the scene, whole, and its one line. */
 export function ShowcaseStill() {
   return (
-    <section aria-label="Showcase" className="hidden flex-col gap-4 px-4 pt-12 motion-reduce:flex sm:px-6 lg:px-12">
+    <section aria-label="Showcase" className="hidden flex-col gap-4 px-4 pt-8 motion-reduce:flex sm:px-6 lg:px-12">
       <SceneArt index={0} className="aspect-video max-h-[80svh] w-full rounded-2xl" />
-      <p className="font-display text-2xl/8">Write the shot. Watch it fill the frame.</p>
+      <p data-reveal className="font-display text-2xl/8">Write the shot. Watch it fill the frame.</p>
     </section>
   )
 }

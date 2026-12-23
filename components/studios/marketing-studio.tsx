@@ -21,7 +21,7 @@ import {
   type Resolution,
 } from "@/lib/catalog"
 import type { MarketingSettings } from "@/lib/generation"
-import { pickedFormat } from "@/lib/studio-draft"
+import { pickedFormat, usePickedPrompt } from "@/lib/studio-draft"
 import {
   MARKETING_ASPECT_RATIOS,
   MARKETING_FORMATS,
@@ -47,6 +47,7 @@ export function MarketingStudio() {
   /** How many product photos are uploading right now. */
   const [uploading, setUploading] = useState(0)
   const [brief, setBrief] = useState("")
+  usePickedPrompt("marketing", setBrief)
   const [duration, setDuration] = useState<number>(MARKETING_DURATIONS[0])
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("9:16")
   const [resolution, setResolution] = useState<Resolution>("720p")

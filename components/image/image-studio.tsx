@@ -27,6 +27,7 @@ import {
 } from "@/lib/catalog"
 import type { ImageSettings, Job } from "@/lib/generation"
 import { removeJob, useJobs } from "@/lib/jobs"
+import { usePickedPrompt } from "@/lib/studio-draft"
 import type { Upload } from "@/lib/upload"
 import { cn } from "@/lib/utils"
 
@@ -156,6 +157,7 @@ function JobTiles({ job }: { job: Job }) {
 export function ImageStudio() {
   const jobs = useJobs("image")
   const [prompt, setPrompt] = useState("")
+  usePickedPrompt("image", setPrompt)
   const [modelId, setModelId] = useState(IMAGE_MODELS[0].id)
   const [aspectRatio, setAspectRatio] = useState<ImageAspectRatio>("3:4")
   const [count, setCount] = useState(1)

@@ -1,12 +1,12 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Link from "next/link"
 import { PauseIcon, PlayIcon } from "lucide-react"
 
 import { EXAMPLES, SceneStack } from "@/components/art/scenes"
 import { LensLines } from "@/components/landing/lens-lines"
 import { LensStage } from "@/components/landing/lens-stage"
+import { Link } from "@/components/landing/link"
 import { FRAMES, Waveform } from "@/components/landing/make"
 import { usePromptCycle } from "@/components/landing/use-prompt-cycle"
 import { lerp, span, useScrollFrame } from "@/components/landing/use-scroll-frame"
@@ -95,6 +95,7 @@ export function Reel() {
     layer.style.zIndex = grown > 0 ? "30" : "0"
     layer.style.clipPath = `circle(${radius}px at ${x}px ${y}px)`
     layer.style.visibility = parted > 0 ? "hidden" : ""
+    layer.style.contentVisibility = parted > 0 ? "hidden" : ""
     scene.current!.style.transform = `translate(${x - width / 2}px, ${y - height / 2}px) scale(${Math.max(radius, size * 0.35) / (side / 2)})`
     // Once the frames part, the lens and its lines have left the picture.
     lens.current!.style.visibility = parted > 0 ? "hidden" : ""
@@ -121,6 +122,7 @@ export function Reel() {
       const wave = frame.querySelector<HTMLElement>("[data-wave]")
       if (wave) Object.assign(wave.style, { left: `${end.x}px`, top: `${end.y}px`, width: `${end.w}px`, height: `${end.h}px` })
       frame.style.visibility = parted > 0 ? "visible" : "hidden"
+      frame.style.contentVisibility = parted > 0 ? "" : "hidden"
       // The link covers the finished frame and its caption. It stays focusable
       // while unseen, and focusing it scrolls it into view.
       const link = parts.querySelector<HTMLElement>(`[data-link="${i}"]`)!
@@ -155,10 +157,10 @@ export function Reel() {
       {/* First in reading order. It scrolls away while the lens stays. */}
       <div
         ref={copy}
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-svh flex-col justify-center max-lg:justify-start max-lg:pt-[calc(4.5rem+min(16rem,32svh))] max-lg:text-center motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-[calc(100svh-6rem)] motion-reduce:max-lg:pb-8"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-svh flex-col justify-center pt-18 pb-16 max-lg:justify-start max-lg:pb-0 max-lg:pt-[calc(4.5rem+min(16rem,32svh))] max-lg:text-center motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-[calc(100svh-6rem)] motion-reduce:max-lg:pb-8"
       >
         <div className="pointer-events-auto flex flex-col items-start gap-6 px-4 max-lg:items-center max-lg:gap-3 sm:px-6 lg:max-w-[min(42rem,50vw)] lg:px-12">
-          <h1 id="hero-title" className="font-display text-[clamp(2.25rem,5vw,5rem)]/[1.15]">
+          <h1 id="hero-title" className="font-display text-[clamp(2.25rem,min(5vw,10svh),5rem)]/[1.15]">
             <span className="block">Picture it.</span> <span className="block">Then make it.</span>
           </h1>
           <p className="max-w-[44ch] text-base/7 text-muted-foreground sm:text-lg/8">
@@ -183,13 +185,14 @@ export function Reel() {
         </div>
       </div>
 
-      <div ref={pin} className="sticky top-0 h-svh overflow-hidden motion-reduce:absolute motion-reduce:inset-0 motion-reduce:h-full">
+      <div ref={pin} className="sticky top-0 h-svh overflow-hidden [content-visibility:auto] motion-reduce:absolute motion-reduce:inset-0 motion-reduce:h-full">
         {/* Full width, and quieter on the side the text is on. */}
         <div ref={lines} className="absolute inset-0">
           <LensLines
             anchor={lens}
             radius={0.49}
             paused={paused}
+            drift
             className="size-full lg:mask-[linear-gradient(90deg,rgb(0_0_0/0.3),rgb(0_0_0/0.3)_35%,#000_60%)] max-lg:mask-b-from-45%"
           />
         </div>
@@ -228,7 +231,7 @@ export function Reel() {
             </div>
           ))}
           {FRAMES.map((frame, i) => (
-            <Link key={frame.href} data-link={i} href={frame.href} prefetch={false} onFocus={showFrames} className="group absolute block rounded-2xl opacity-(--shown)">
+            <Link key={frame.href} data-link={i} href={frame.href} onFocus={showFrames} className="group absolute block rounded-2xl opacity-(--shown)">
               <span aria-hidden="true" className="block" />
               <span className="mt-4 block text-xl/7 font-semibold group-hover:text-primary">{frame.title}</span>
               <span className="block text-sm/6 text-muted-foreground">{frame.line}</span>

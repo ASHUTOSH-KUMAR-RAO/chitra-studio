@@ -14,6 +14,8 @@ type LensLinesProps = {
   anchor?: React.RefObject<HTMLElement | null>
   /** The bend flattens into straight lines as the end of the page arrives. */
   straighten?: boolean
+  /** The lines keep moving gently while they are on screen. */
+  drift?: boolean
   /** One frame: no cursor or scroll response. */
   still?: boolean
   paused?: boolean
@@ -25,7 +27,7 @@ type LensLinesProps = {
  * lens drifts toward the cursor, on touch it moves with the scroll, and it only
  * draws while it is moving. Colours come from `--lens-line` and `--lens-accent`.
  */
-export function LensLines({ radius = 0.4, anchor, straighten = false, still = false, paused = false, className }: LensLinesProps) {
+export function LensLines({ radius = 0.4, anchor, straighten = false, drift = false, still = false, paused = false, className }: LensLinesProps) {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -42,6 +44,10 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, still = fa
     /** Offset of the lens from the centre, now and where it is heading. */
     const at = { x: 0, y: 0 }
     const to = { x: 0, y: 0 }
+    const drifting = drift && !reduced && !paused && !still
+    /** Seconds of drift so far; it stays where it was while paused. */
+    let time = 0
+    let last = 0
 
     function draw() {
       const style = getComputedStyle(canvas!)
@@ -53,10 +59,10 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, still = fa
         base = { x: box.left - own.left + box.width / 2, y: box.top - own.top + box.height / 2 }
         size = box.width
       }
-      const cx = base.x + at.x
-      const cy = base.y + at.y
+      const cx = base.x + at.x + (drifting ? Math.sin(time * 0.7) * 7 : 0)
+      const cy = base.y + at.y + (drifting ? Math.sin(time * 1.1) * 9 : 0)
       const r = size * radius
-      let magnify = MAGNIFY
+      let magnify = MAGNIFY + (drifting ? Math.sin(time * 0.9) * 0.09 : 0)
       if (straighten) {
         const left = document.documentElement.scrollHeight - window.scrollY - window.innerHeight
         magnify = reduced ? 0 : MAGNIFY * Math.min(1, left / 500)
@@ -89,12 +95,19 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, still = fa
       }
     }
 
-    function step() {
+    function step(now: number) {
       frame = 0
-      at.x += (to.x - at.x) * 0.06
-      at.y += (to.y - at.y) * 0.06
-      draw()
-      if (Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.4) wake()
+      const moving = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.4
+      // Drift alone needs only 30 frames a second, and none once faded out.
+      const faded = canvas!.parentElement?.style.opacity === "0"
+      if (moving || (!faded && now - last > 32)) {
+        time += Math.min(0.1, (now - last) / 1000)
+        last = now
+        at.x += (to.x - at.x) * 0.06
+        at.y += (to.y - at.y) * 0.06
+        draw()
+      }
+      if (moving || drifting) wake()
     }
 
     function wake() {
@@ -152,7 +165,7 @@ export function LensLines({ radius = 0.4, anchor, straighten = false, still = fa
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("scroll", wake)
     }
-  }, [radius, anchor, straighten, still, paused])
+  }, [radius, anchor, straighten, drift, still, paused])
 
   return (
     <canvas

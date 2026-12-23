@@ -1,8 +1,8 @@
 "use client"
 
 import { useCallback, useRef } from "react"
-import Link from "next/link"
 
+import { Link } from "@/components/landing/link"
 import { clamp, ease, lerp, useScrollFrame } from "@/components/landing/use-scroll-frame"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -38,8 +38,8 @@ export function Closing() {
   useScrollFrame(draw)
 
   return (
-    <section ref={section} aria-labelledby="closing-title" className="flex min-h-svh items-center justify-center px-4 py-16">
-      <div className="relative flex aspect-square w-[min(100%,46rem,90svh)] items-center justify-center">
+    <section ref={section} aria-labelledby="closing-title" className="flex items-center justify-center px-4 py-8">
+      <div className="relative flex aspect-square w-[min(100%,38rem,76svh)] items-center justify-center">
         <svg viewBox="-100 -100 200 200" aria-hidden="true" className="absolute inset-0 size-full">
           <g ref={iris} fill="#2a2a2a" stroke="#5a5a5a" strokeWidth="0.35">
             {Array.from({ length: BLADES }, (_, i) => (

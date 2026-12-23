@@ -1,13 +1,14 @@
 "use client"
 
-import { useEffect } from "react"
+import { useLayoutEffect } from "react"
 
 /**
  * Runs `draw` once per frame while the page scrolls or resizes. It writes to the
  * DOM directly, so scrolling never re-renders React and never gets locked.
  */
 export function useScrollFrame(draw: () => void) {
-  useEffect(() => {
+  // A layout effect, so it stops in the same step that the page's elements go.
+  useLayoutEffect(() => {
     let frame = 0
     const run = () => {
       frame = 0

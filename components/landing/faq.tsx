@@ -13,6 +13,7 @@ const QUESTIONS: { question: string; answer: string; draft?: boolean }[] = [
     question: "Is it free?",
     answer: "The app is free and MIT licensed. AI generation, file storage and hosting are not: the providers bill whoever runs the app.",
   },
+  // The two API key questions stay hidden until Phase 3 builds your own key.
   {
     question: "What is an API key?",
     answer: "A password-like code from an AI service that lets software use an account and be billed to it. Today the key belongs to whoever runs the app. Adding your own key is planned and does not work yet.",
@@ -47,22 +48,15 @@ const QUESTIONS: { question: string; answer: string; draft?: boolean }[] = [
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-title" className="grid gap-10 px-4 py-28 sm:px-6 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-12">
-      <h2 id="faq-title" className="font-display text-4xl/[1.2] lg:sticky lg:top-12 lg:self-start lg:text-5xl/[1.2]">
+    <section aria-labelledby="faq-title" className="grid gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-12">
+      <h2 id="faq-title" data-reveal="left" className="font-display text-4xl/[1.2] lg:sticky lg:top-12 lg:self-start lg:text-5xl/[1.2]">
         Questions
       </h2>
-      <div className="border-t">
-        {QUESTIONS.map(({ question, answer, draft }) => (
+      <div data-reveal className="border-t">
+        {QUESTIONS.filter((item) => !item.draft).map(({ question, answer }) => (
           <details key={question} className="group border-b">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg/7 font-semibold [&::-webkit-details-marker]:hidden">
-              <span>
-                {question}
-                {draft && (
-                  <span className="ml-3 rounded-md border px-2 py-0.5 align-middle text-xs font-medium text-muted-foreground">
-                    Draft answer
-                  </span>
-                )}
-              </span>
+              {question}
               <PlusIcon aria-hidden="true" className="size-5 shrink-0 text-primary transition-transform group-open:rotate-45" />
             </summary>
             <p className="max-w-[68ch] pb-6 text-base/7 text-muted-foreground">{answer}</p>

@@ -39,7 +39,7 @@ const STEPS = [
     title: "Download",
     text: "Keep the file. It stays in your library too.",
     piece: (
-      <div className="relative w-full overflow-clip rounded-xl bg-media">
+      <div className="relative w-full overflow-clip rounded-xl bg-media [content-visibility:auto]">
         <SceneArt index={0} className="aspect-video w-full" />
         <span className="absolute top-2 right-2 flex size-9 items-center justify-center rounded-md bg-black/70 text-media-foreground">
           <DownloadIcon className="size-4" />
@@ -63,15 +63,15 @@ export function Steps() {
   useScrollFrame(draw)
 
   return (
-    <section aria-labelledby="steps-title" className="flex flex-col gap-14 py-28">
-      <h2 id="steps-title" className="px-4 text-center font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
+    <section aria-labelledby="steps-title" className="flex flex-col gap-10 py-16">
+      <h2 id="steps-title" data-reveal="zoom" className="px-4 text-center font-display text-4xl/[1.2] lg:text-5xl/[1.2]">
         How it works
       </h2>
       <ol ref={list} className="relative grid gap-12 px-4 max-lg:pl-12 sm:px-6 max-lg:sm:pl-14 lg:grid-cols-3 lg:gap-16 lg:px-12">
         {/* Down the side on a phone, straight across the page on a wide screen. */}
         <li aria-hidden="true" className="absolute top-0 bottom-0 left-6 w-0.5 origin-top scale-y-(--drawn) bg-primary lg:top-24 lg:right-0 lg:bottom-auto lg:left-0 lg:h-0.5 lg:w-auto lg:origin-left lg:scale-x-(--drawn) lg:scale-y-100" />
-        {STEPS.map((step) => (
-          <li key={step.title} className="relative flex flex-col gap-5 lg:items-center lg:text-center">
+        {STEPS.map((step, at) => (
+          <li key={step.title} data-reveal style={{ "--late": at * 8 } as React.CSSProperties} className="relative flex flex-col gap-5 lg:items-center lg:text-center">
             <div aria-hidden="true" className="flex w-full max-w-80 items-center lg:h-48">
               {step.piece}
             </div>
