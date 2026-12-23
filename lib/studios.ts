@@ -12,21 +12,21 @@ export const STUDIOS = [
     tab: "Cinema",
     description:
       "Direct the shot like a film set: pick the camera, lens, light and movement",
-    image: "/art/studios/genres/noir.jpg",
+    image: "/art/studios/genres/noir.svg",
   },
   {
     slug: "lipsync",
     name: "Lipsync Studio",
     tab: "Lipsync",
     description: "Make any portrait talk: add a face, write the line, choose the voice",
-    image: "/art/studios/genres/drama.jpg",
+    image: "/art/studios/genres/drama.svg",
   },
   {
     slug: "marketing",
     name: "Marketing Studio",
     tab: "Marketing",
     description: "Turn a product photo into a video ad, from UGC to a TV spot",
-    image: "/art/studios/formats/hyper-motion.jpg",
+    image: "/art/studios/formats/hyper-motion.svg",
   },
 ] as const
 
@@ -43,7 +43,7 @@ export function findChoice<T extends Choice>(choices: readonly T[], id: unknown)
 
 /** The still each genre is shown with. */
 export function genreImage(id: string) {
-  return `/art/studios/genres/${id}.jpg`
+  return `/art/studios/genres/${id}.svg`
 }
 
 export const CINEMA_GENRES: readonly Choice[] = [
@@ -348,7 +348,7 @@ export const MARKETING_FORMATS: readonly AdFormat[] = [
 
 /** The still each ad format is shown with. */
 export function formatImage(id: string) {
-  return `/art/studios/formats/${id}.jpg`
+  return `/art/studios/formats/${id}.svg`
 }
 
 export function getAdFormat(id: unknown) {

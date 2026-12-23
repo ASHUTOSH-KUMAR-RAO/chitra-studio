@@ -1,14 +1,18 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { DownloadIcon, PlayIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 
+import { ExamplePrompts } from "@/components/example-prompts"
 import { MediaViewer } from "@/components/studio/media-viewer"
 import { RunStatus } from "@/components/studio/run-status"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { EXAMPLE_PROMPTS } from "@/lib/examples"
 import type { Job } from "@/lib/generation"
 import { removeJob, useJobs } from "@/lib/jobs"
+import { pickPrompt } from "@/lib/studio-draft"
 import { describeStudioJob, isStudioSettings } from "@/lib/studio-jobs"
 import { CINEMA_STEPS, MARKETING_STEPS, type StudioSlug } from "@/lib/studios"
 import { cn } from "@/lib/utils"
@@ -67,7 +71,7 @@ function Card({ job }: { job: Job }) {
               <>
                 {!lost && <Spinner className="size-9 text-primary" />}
                 <div className="flex flex-col items-center gap-1">
-                  <p className="font-heading text-sm/4.5 font-bold uppercase">
+                  <p className="text-sm/4.5 font-semibold">
                     {lost ? "Lost the connection" : (step ?? "Starting")}
                   </p>
                   <p className="text-xs/4 text-muted-foreground">
@@ -105,12 +109,12 @@ function Card({ job }: { job: Job }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 size-full object-cover"
         />
-        <span className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-b from-transparent to-background/90" />
-        <span className="absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center rounded-full bg-background/55 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+        <span className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-b from-transparent to-black/90" />
+        <span className="absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center rounded-full bg-black/55 text-media-foreground opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
           <PlayIcon className="size-4.5 translate-x-0.5 fill-current" />
         </span>
-        <span className="relative text-[13px]/4 font-semibold">{title}</span>
-        <span className="relative truncate text-[11px]/3.5 text-soft">
+        <span className="relative text-[13px]/4 font-semibold text-media-foreground">{title}</span>
+        <span className="relative truncate text-[11px]/3.5 text-media-muted">
           {specs.join(" · ")}
         </span>
       </button>
@@ -135,6 +139,7 @@ export function StudioGenerations({
   title,
   unit,
   empty,
+  onExample,
 }: {
   kind: StudioSlug
   /** Heading above the grid; left out when a tab already names it. */
@@ -142,23 +147,32 @@ export function StudioGenerations({
   /** What one generation is called here: "shot", "ad", "video". */
   unit: string
   empty: string
+  /** Fills this page's form. Without it, the studio's home opens with the prompt. */
+  onExample?: (prompt: string) => void
 }) {
   const jobs = useJobs(kind)
+  const router = useRouter()
+  const pick =
+    onExample ??
+    ((prompt: string) => {
+      pickPrompt(kind, prompt)
+      router.push(`/studios/${kind}`)
+    })
 
   return (
     <section className="flex w-full flex-col gap-3">
       {title && (
         <div className="flex items-baseline gap-2.5">
-          <h2 className="font-heading text-lg/5.5 font-bold uppercase">{title}</h2>
+          <h2 className="text-lg/6 font-semibold">{title}</h2>
           <p className="text-[13px]/4 text-faint">
             {jobs.length} {jobs.length === 1 ? unit : `${unit}s`}
           </p>
         </div>
       )}
       {jobs.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-input px-4 py-10 text-center text-[13px]/4.75 text-muted-foreground">
-          {empty}
-        </p>
+        <div className="rounded-xl border border-dashed border-input px-4 py-6">
+          <ExamplePrompts title={empty} prompts={EXAMPLE_PROMPTS[kind]} onPick={pick} />
+        </div>
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-3">
           {jobs.map((job) => (

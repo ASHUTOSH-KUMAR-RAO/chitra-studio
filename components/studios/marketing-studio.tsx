@@ -31,7 +31,7 @@ import {
 import type { Upload } from "@/lib/upload"
 
 const slotClass =
-  "h-18 w-19.5 shrink-0 rounded-xl sm:h-auto [&>span:last-of-type]:font-heading [&>span:last-of-type]:text-[10px]/3.5 [&>span:last-of-type]:tracking-[0.04em] [&>span:last-of-type]:uppercase"
+  "h-18 w-19.5 shrink-0 rounded-xl sm:h-auto [&>span:last-of-type]:text-[11px]/3.5"
 
 /**
  * Marketing Studio: add photos of the product, pick an ad format from the
@@ -75,11 +75,11 @@ export function MarketingStudio() {
         className="pointer-events-none absolute inset-x-0 top-0 h-130 bg-linear-to-b from-primary/11 to-transparent"
       />
 
-      <div className="relative flex flex-col items-center gap-4 pt-4 lg:pt-6">
+      <div className="relative flex flex-col items-center gap-2 pt-2">
         <p className="text-[13px]/4 font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           Marketing Studio
         </p>
-        <h1 className="max-w-190 text-center font-heading text-[30px]/8.5 font-bold tracking-[-0.02em] uppercase sm:text-[44px]/12 xl:text-[56px]/14.5">
+        <h1 className="text-center text-2xl/8 font-semibold sm:text-[32px]/10">
           From product photo to video ad
         </h1>
       </div>
@@ -201,7 +201,7 @@ export function MarketingStudio() {
           onValueChange={([next]) => next && setFormat(next as string)}
           spacing={3}
           aria-label="Format"
-          className="grid w-full grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] items-stretch sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]"
+          className="grid w-full grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] items-stretch sm:grid-cols-3 lg:grid-cols-6"
         >
           {MARKETING_FORMATS.map((candidate, index) => (
             <ToggleGroupItem
@@ -218,7 +218,7 @@ export function MarketingStudio() {
                 className="object-cover"
               />
               {/* Darkens the bottom of the artwork so the name stays readable. */}
-              <span className="absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-b from-transparent to-background/90" />
+              <span className="absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-b from-transparent to-black/90" />
               <span className="absolute top-2.5 right-2.5 hidden size-5.5 items-center justify-center rounded-full bg-primary text-primary-foreground group-aria-pressed/format:flex">
                 <CheckIcon
                   aria-hidden="true"
@@ -226,10 +226,10 @@ export function MarketingStudio() {
                   strokeWidth={3.5}
                 />
               </span>
-              <span className="relative font-heading text-base/5 font-bold uppercase group-aria-pressed/format:text-primary">
+              <span className="relative text-base/5 font-semibold text-media-foreground group-aria-pressed/format:text-media-accent">
                 {candidate.name}
               </span>
-              <span className="relative text-xs/4 font-normal text-soft">
+              <span className="relative text-xs/4 font-normal text-media-muted">
                 {candidate.description}
               </span>
             </ToggleGroupItem>

@@ -14,7 +14,7 @@ export function Composer({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "relative mx-auto flex w-full max-w-230 gap-3 rounded-[20px] border border-white/10 bg-card p-3 shadow-[0_20px_60px_rgb(0_0_0/60%)] max-sm:flex-col sm:gap-3.5 sm:p-3.5",
+        "relative mx-auto flex w-full max-w-230 gap-3 rounded-[20px] border border bg-card p-3 shadow-sm max-sm:flex-col sm:gap-3.5 sm:p-3.5",
         className
       )}
       {...props}

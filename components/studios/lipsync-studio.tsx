@@ -88,11 +88,11 @@ export function LipsyncStudio() {
 
   return (
     <>
-      <div className="flex flex-col items-center gap-4 pt-4 lg:pt-6">
+      <div className="flex flex-col items-center gap-2 pt-2">
         <p className="text-[13px]/4 font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           Lipsync Studio
         </p>
-        <h1 className="max-w-190 text-center font-heading text-[30px]/8.5 font-bold tracking-[-0.02em] uppercase sm:text-[44px]/12 xl:text-[56px]/14.5">
+        <h1 className="text-center text-2xl/8 font-semibold sm:text-[32px]/10">
           Make any portrait <span className="text-primary">talk</span>
         </h1>
       </div>
@@ -212,7 +212,7 @@ export function LipsyncStudio() {
               <span className="absolute top-2.5 right-2.5 hidden size-5.5 items-center justify-center rounded-full bg-primary text-primary-foreground group-aria-pressed/voice:flex">
                 <CheckIcon aria-hidden="true" className="size-3" strokeWidth={3.5} />
               </span>
-              <span className="font-heading text-[15px]/4.5 font-bold uppercase">
+              <span className="text-[15px]/4.5 font-semibold">
                 {candidate.name}
               </span>
               <span className="text-xs/4 font-normal text-white/80">
