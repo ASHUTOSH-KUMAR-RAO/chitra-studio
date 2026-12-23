@@ -60,14 +60,14 @@ export function AuthForm({
     }
     // A full load, so every part of the app sees the new session.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/")
+    window.location.assign("/explore")
   }
 
   async function signInWithGoogle() {
     setError(null)
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/",
+      callbackURL: "/explore",
       errorCallbackURL: "/sign-in",
     })
     if (error) setError(error.message ?? GOOGLE_ERROR)

@@ -1,13 +1,26 @@
+export type PresetSlug =
+  | "general"
+  | "dolly-zoom"
+  | "crash-zoom"
+  | "fpv-drone"
+  | "360-orbit"
+  | "bullet-time"
+  | "handheld"
+  | "whip-pan"
+  | "low-angle"
+  | "timelapse"
+  | "macro"
+  | "tracking"
+
 export type Preset = {
-  slug: string
+  slug: PresetSlug
   name: string
-  image: string
   /** Camera direction added to the prompt. General adds nothing. */
   direction: string
 }
 
-function preset(slug: string, name: string, direction: string): Preset {
-  return { slug, name, image: `/art/presets/${slug}.jpg`, direction }
+function preset(slug: PresetSlug, name: string, direction: string): Preset {
+  return { slug, name, direction }
 }
 
 export const presets: Preset[] = [

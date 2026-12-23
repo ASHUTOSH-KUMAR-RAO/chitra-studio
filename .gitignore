@@ -43,3 +43,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright MCP output
+.playwright-mcp/
+
+# Hand-downloaded stock clips (see MEDIA-CREDITS.md). Never commit them.
+/media-local/

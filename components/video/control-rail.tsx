@@ -1,11 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { PencilIcon, SparklesIcon, Volume1Icon, VolumeXIcon } from "lucide-react"
 
+import { PresetArt } from "@/components/art/preset-art"
 import { Rail } from "@/components/studio/studio-layout"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { OptionSelect } from "@/components/studio/option-select"
@@ -26,7 +26,7 @@ import {
 } from "@/lib/catalog"
 import type { VideoSettings } from "@/lib/generation"
 import type { Upload } from "@/lib/upload"
-import { useSelectedPreset } from "@/lib/video-draft"
+import { setVideoPrompt, useSelectedPreset, useVideoPrompt } from "@/lib/video-draft"
 import { cn } from "@/lib/utils"
 
 const promptToggleClass =
@@ -41,7 +41,7 @@ function keep<T>(options: readonly T[], current: T) {
 export function ControlRail() {
   const router = useRouter()
   const preset = useSelectedPreset()
-  const [prompt, setPrompt] = useState("")
+  const prompt = useVideoPrompt()
   const [enhance, setEnhance] = useState(true)
   const [audio, setAudio] = useState(true)
   const [modelId, setModelId] = useState(VIDEO_MODELS[0].id)
@@ -82,29 +82,26 @@ export function ControlRail() {
     <Rail>
       <RailTabs />
 
-      <div className="relative flex h-29.5 shrink-0 flex-col justify-end overflow-clip rounded-xl px-3.5 py-3">
-        <Image
-          src={preset.image}
-          alt=""
-          fill
-          sizes="320px"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-linear-to-r from-background/85 via-background/20 to-transparent" />
-        <p className="relative font-heading text-lg/5.5 font-bold tracking-[-0.01em] text-primary uppercase">
-          {preset.name}
-        </p>
-        <p className="relative text-xs/4.5 text-soft">Camera preset</p>
-        <Link
-          href="/video/presets"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "absolute top-2.5 right-2.5 h-6.5 gap-1.5 rounded-md border-input bg-background/70 text-xs font-semibold"
-          )}
-        >
-          <PencilIcon data-icon="inline-start" />
-          Change
-        </Link>
+      <div className="shrink-0 overflow-clip rounded-xl bg-media text-media-foreground">
+        <PresetArt slug={preset.slug} className="h-32 w-full" />
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <div className="min-w-0">
+            <p className="truncate text-sm/5 font-semibold text-media-accent">
+              {preset.name}
+            </p>
+            <p className="text-xs/4 text-media-muted">Camera preset</p>
+          </div>
+          <Link
+            href="/video/presets"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "shrink-0 gap-1.5 rounded-md text-xs font-semibold text-foreground"
+            )}
+          >
+            <PencilIcon data-icon="inline-start" />
+            Change
+          </Link>
+        </div>
       </div>
 
       <div className="flex shrink-0 gap-2 rounded-xl border bg-card p-2">
@@ -137,7 +134,7 @@ export function ControlRail() {
         <InputGroupTextarea
           id="prompt"
           value={prompt}
-          onChange={(event) => setPrompt(event.target.value)}
+          onChange={(event) => setVideoPrompt(event.target.value)}
           placeholder="Describe your video, like “A woman walking through a neon-lit city”"
           className="px-3 py-1.5 text-sm/5.25 placeholder:text-faint md:text-sm/5.25"
         />
@@ -201,6 +198,7 @@ export function ControlRail() {
       <GenerateButton
         settings={prompt.trim() ? settings : null}
         estimate={duration * model.usdPerSecond(resolution, audio)}
+        missing="Add a prompt to generate"
         onStarted={() => router.push("/video/history")}
       />
     </Rail>

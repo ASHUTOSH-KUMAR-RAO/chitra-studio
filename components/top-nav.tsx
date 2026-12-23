@@ -3,6 +3,7 @@ import Link from "next/link"
 import { AccountActions } from "@/components/account-actions"
 import { Logo } from "@/components/logo"
 import { NavLink } from "@/components/nav-link"
+import { ThemeToggle } from "@/components/theme"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -17,10 +18,10 @@ export function TopNav() {
       <div className="flex items-center gap-5">
         <Link href="/" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           {/* The mark alone until there is room for the name. */}
-          <Logo className="max-lg:[&>span:last-child]:hidden" />
+          <Logo className="max-lg:[&>span]:hidden" />
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1 max-md:hidden">
-          <NavLink href="/" exact className={navItemClass}>
+          <NavLink href="/explore" exact className={navItemClass}>
             Explore
           </NavLink>
           <NavLink href="/video" className={navItemClass}>
@@ -38,6 +39,7 @@ export function TopNav() {
         </nav>
       </div>
       <div className="flex items-center gap-2 sm:gap-2.5">
+        <ThemeToggle />
         <AccountActions />
       </div>
     </header>

@@ -202,3 +202,5 @@ Do not report security problems in a public issue. Use **Report a vulnerability*
 ## Licence
 
 Built and maintained by Ashutosh Kumar Rao. Released under the MIT License. See [LICENSE](LICENSE) for all copyright notices.
+
+The MIT licence covers the code. It does not cover the stock photos and clips on the landing page: see [MEDIA-CREDITS.md](MEDIA-CREDITS.md).

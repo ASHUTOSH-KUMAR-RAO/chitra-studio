@@ -36,7 +36,7 @@ export function PresetPicker() {
     <>
       <PanelHeader className="h-15">
         <div className="flex min-w-0 items-baseline gap-2.5">
-          <h1 className="font-heading text-lg/5.5 font-bold whitespace-nowrap uppercase">
+          <h1 className="text-base/6 font-semibold whitespace-nowrap">
             Camera presets
           </h1>
           <p className="truncate text-[13px] text-muted-foreground max-sm:hidden">
@@ -44,14 +44,14 @@ export function PresetPicker() {
           </p>
         </div>
         <div className="flex min-w-0 items-center gap-2">
-          <InputGroup className="h-9 w-50 min-w-0 shrink border-transparent dark:bg-muted">
+          <InputGroup className="h-9 w-32 min-w-0 sm:w-50 shrink border-transparent dark:bg-muted">
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
             <InputGroupInput
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search presets"
+              placeholder="Search"
               aria-label="Search presets"
             />
           </InputGroup>

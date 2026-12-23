@@ -10,7 +10,7 @@ import {
 import { NavLink } from "@/components/nav-link"
 
 const tabs: { href: string; label: string; icon: LucideIcon; exact?: boolean }[] = [
-  { href: "/", label: "Explore", icon: CompassIcon, exact: true },
+  { href: "/explore", label: "Explore", icon: CompassIcon, exact: true },
   { href: "/video", label: "Video", icon: VideoIcon },
   { href: "/image", label: "Image", icon: ImageIcon },
   { href: "/audio", label: "Audio", icon: AudioLinesIcon },

@@ -8,8 +8,8 @@ const tabClass =
   "flex h-9 items-center border-b-2 border-transparent text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground data-active:border-primary data-active:font-semibold data-active:text-foreground"
 
 const tabs = [
-  { href: "/video", label: "Create Video" },
-  { href: "/video/edit", label: "Edit Video" },
+  { href: "/video", label: "Create video" },
+  { href: "/video/edit", label: "Edit video" },
 ]
 
 function Tabs({ pathname }: { pathname?: string }) {

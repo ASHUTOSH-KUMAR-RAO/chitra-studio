@@ -1,34 +1,41 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Poppins, Yatra_One } from "next/font/google";
+import { ThemeScript } from "@/components/theme";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const poppins = Poppins({
+  variable: "--font-poppins",
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const yatra = Yatra_One({
+  variable: "--font-yatra",
+  weight: "400",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.BETTER_AUTH_URL || "http://localhost:3000"),
   title: {
     default: "Chitra Studio",
     template: "%s · Chitra Studio",
   },
-  description: "AI video, image and audio generation.",
+  description: "A free, open-source studio for AI video, image and voice.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} dark h-full antialiased`}
+      className={`${poppins.variable} ${yatra.variable} h-full antialiased`}
+      // The theme script sets the class before React sees it.
+      suppressHydrationWarning
     >
-      <body className="flex h-full flex-col">
-        {children}
-      </body>
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="flex h-full flex-col">{children}</body>
     </html>
   );
 }

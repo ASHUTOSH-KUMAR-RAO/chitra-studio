@@ -1,12 +1,13 @@
 import Image from "next/image"
 import Link from "next/link"
 
+import { PresetArt } from "@/components/art/preset-art"
 import type { Preset } from "@/lib/presets"
 import { cn } from "@/lib/utils"
 
 type PresetCardProps = {
-  /** A preset, or anything else shown as artwork with a name over it. */
-  preset: Pick<Preset, "name" | "image">
+  /** A preset, drawn from its slug, or anything else with an image and a name over it. */
+  preset: Pick<Preset, "slug" | "name"> | { name: string; image: string }
   /** A line under the name. */
   description?: string
   selected?: boolean
@@ -31,26 +32,30 @@ export function PresetCard({
   )
   const content = (
     <>
-      <Image
-        src={preset.image}
-        alt=""
-        fill
-        sizes="(min-width: 1280px) 17vw, (min-width: 768px) 33vw, 50vw"
-        className="object-cover"
-      />
+      {"image" in preset ? (
+        <Image
+          src={preset.image}
+          alt=""
+          fill
+          sizes="(min-width: 1280px) 17vw, (min-width: 768px) 33vw, 50vw"
+          className="object-cover"
+        />
+      ) : (
+        <PresetArt slug={preset.slug} className="absolute inset-0 size-full" />
+      )}
       {/* Darkens the bottom of the artwork so the name stays readable. */}
-      <span className="absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-b from-transparent to-background/85" />
-      <span className="relative flex flex-col gap-0.5">
+      <span className="absolute inset-x-0 bottom-0 h-[42%] bg-linear-to-b from-transparent to-black/85" />
+      <span className="relative flex flex-col gap-0.5 text-media-foreground">
         <span
           className={cn(
-            "font-heading text-[17px]/5 font-bold uppercase",
-            selected && "text-primary"
+            "font-heading text-[15px]/5 font-semibold",
+            selected && "text-media-accent"
           )}
         >
           {preset.name}
         </span>
         {description && (
-          <span className="text-[13px]/4 text-soft">{description}</span>
+          <span className="text-[13px]/4 text-media-muted">{description}</span>
         )}
       </span>
     </>
