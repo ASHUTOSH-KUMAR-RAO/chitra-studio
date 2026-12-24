@@ -6,6 +6,8 @@
 
 A free, open-source, self-hostable app for AI video, image and voice generation.
 
+[![CI](https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio/actions/workflows/ci.yml)
+
 </div>
 
 > **Status:** in active development. Not ready for production. Sign-in and data access have automated tests. Generation has not yet been tested end to end with real provider keys in this version.
@@ -194,11 +196,11 @@ These are planned. They do not work yet.
 
 ## Contributing
 
-Open an issue before a large change. Run the tests and other checks before a pull request. Show the SQL for any new database migration. Never commit `.env.local` or real keys.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Open an issue before a large change. Run the tests and other checks before a pull request. Show the SQL for any new database migration. Never commit `.env.local` or real keys.
 
 ## Security
 
-Do not report security problems in a public issue. Use **Report a vulnerability** on the repository's [Security tab](https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio/security).
+See [SECURITY.md](SECURITY.md). Do not report security problems in a public issue. Use **Report a vulnerability** on the repository's [Security tab](https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio/security).
 
 ## Licence
 
