@@ -1,9 +1,7 @@
-import { generateText } from "ai"
 import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
-import { KeyError } from "@/lib/byok/errors"
-import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
-import { CINEMA_MODEL, DIRECTOR_MODEL, RESOLUTIONS } from "@/lib/catalog"
+import type { KeyOwner } from "@/lib/byok/gateway"
+import { CINEMA_MODEL, RESOLUTIONS } from "@/lib/catalog"
 import type { CinemaSettings } from "@/lib/generation"
 import {
   CINEMA_APERTURES,
@@ -17,6 +15,7 @@ import {
   findChoice,
 } from "@/lib/studios"
 import {
+  askDirector,
   completeGeneration,
   generateVideo,
   loadGeneration,
@@ -51,19 +50,15 @@ async function writeShot(
 ) {
   const fallback = [settings.prompt, ...directions].join("\n\n")
 
-  try {
-    const { text } = await withGateway(owner, (gateway) => generateText({
-      model: gateway.languageModel(DIRECTOR_MODEL),
+  return askDirector(
+    owner,
+    {
       instructions:
         "You are a cinematographer writing the prompt for a text-to-video model. You are given a scene and the rig chosen for it. Write one shot description of at most 110 words that stages the scene with exactly that rig: name the camera format, lens, focal length, aperture, camera movement and lighting that were chosen, and let the genre set pacing and mood. Decide yourself whatever was not chosen. Keep every detail of the scene. Reply with the shot description only.",
       prompt: `Scene: ${settings.prompt}\n\nRig:\n${directions.map((line) => `- ${line}`).join("\n")}`,
-    }))
-    return text.trim() || fallback
-  } catch (error) {
-    if (error instanceof KeyError) throw error
-    logger.warn("Writing the shot failed, using the scene as written", { error })
-    return fallback
-  }
+    },
+    { fallback: fallback, warning: "Writing the shot failed, using the scene as written" }
+  )
 }
 
 /**

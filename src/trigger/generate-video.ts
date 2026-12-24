@@ -1,11 +1,9 @@
-import { generateText } from "ai"
-import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
+import { AbortTaskRunError, task } from "@trigger.dev/sdk"
 
-import { KeyError } from "@/lib/byok/errors"
-import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
-import { DIRECTOR_MODEL, RESOLUTIONS, getVideoModel } from "@/lib/catalog"
+import { RESOLUTIONS, getVideoModel } from "@/lib/catalog"
 import { getPreset } from "@/lib/presets"
 import {
+  askDirector,
   completeGeneration,
   generateVideo,
   loadGeneration,
@@ -14,28 +12,6 @@ import {
   settleFailure,
   type GenerationPayload,
 } from "@/src/trigger/shared"
-
-/**
- * Rewrites a short idea into a fuller shot description. The generation is
- * already started, so if this fails the member's own prompt is used.
- */
-async function enhance(owner: KeyOwner, prompt: string) {
-  try {
-    const { text } = await withGateway(owner, (gateway) =>
-      generateText({
-        model: gateway.languageModel(DIRECTOR_MODEL),
-        instructions:
-          "You write prompts for a text-to-video model. Rewrite the user's idea as one vivid paragraph of at most 90 words: subject, action, setting, light, lens and mood. Keep every detail the user gave. Do not add camera movement. Reply with the prompt only.",
-        prompt,
-      })
-    )
-    return text.trim() || prompt
-  } catch (error) {
-    if (error instanceof KeyError) throw error
-    logger.warn("Enhancing the prompt failed, using it as written", { error })
-    return prompt
-  }
-}
 
 /**
  * Create Video: text to video, or image to video when frames are pinned.
@@ -60,7 +36,16 @@ export const generateVideoTask = task({
     let text = settings.prompt
     if (settings.enhance) {
       reportStep("Enhancing your prompt")
-      text = await enhance(row, text)
+      // Rewrites a short idea into a fuller shot description.
+      text = await askDirector(
+        row,
+        {
+          instructions:
+            "You write prompts for a text-to-video model. Rewrite the user's idea as one vivid paragraph of at most 90 words: subject, action, setting, light, lens and mood. Keep every detail the user gave. Do not add camera movement. Reply with the prompt only.",
+          prompt: text,
+        },
+        { fallback: text, warning: "Enhancing the prompt failed, using it as written" }
+      )
     }
     if (direction) text = `${text}\n\n${direction}`
 
