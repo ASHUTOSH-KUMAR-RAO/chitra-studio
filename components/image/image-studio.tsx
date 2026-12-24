@@ -4,7 +4,7 @@ import { useState } from "react"
 import { DownloadIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 
 import { Loading } from "@/components/loading"
-import { ExamplePrompts } from "@/components/example-prompts"
+import { ImageExamples } from "@/components/example-cards"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { MediaViewer } from "@/components/studio/media-viewer"
 import { OptionSelect } from "@/components/studio/option-select"
@@ -29,7 +29,6 @@ import {
   getImageModel,
   type ImageAspectRatio,
 } from "@/lib/catalog"
-import { EXAMPLE_PROMPTS } from "@/lib/examples"
 import type { ImageSettings, Job } from "@/lib/generation"
 import { removeJob, useJobs, useJobsLoading } from "@/lib/jobs"
 import { usePickedPrompt } from "@/lib/studio-draft"
@@ -284,9 +283,7 @@ export function ImageStudio() {
           {loading ? (
             <Loading label="Loading your history" />
           ) : jobs.length === 0 ? (
-            <div className="px-4 pt-6 pb-8">
-              <ExamplePrompts prompts={EXAMPLE_PROMPTS.image} onPick={fill} />
-            </div>
+            <ImageExamples onPick={fill} />
           ) : (
             <ul className="flex flex-wrap items-start gap-1.5 px-4 pb-4 [--row:130px] sm:[--row:220px]">
               {jobs.map((job) => (

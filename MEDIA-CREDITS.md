@@ -1,6 +1,6 @@
 # Media credits
 
-The photos and clips on the landing page, and the photo on sign-in and sign-up, are stock media, not AI output.
+The photos and clips on the landing page, the photo on sign-in and sign-up, and the example cards on the Image screen are stock media, not AI output.
 
 **The MIT licence in `LICENSE` covers the code only. It does not cover this media.** Each item stays under the licence of its source: [Unsplash License](https://unsplash.com/license) or [Pexels License](https://www.pexels.com/license/). Do not redistribute the files on their own.
 
