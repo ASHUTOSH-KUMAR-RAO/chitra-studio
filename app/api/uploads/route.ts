@@ -57,13 +57,10 @@ export async function POST(request: Request) {
   )
   const bytes = stored.reduce((total, object) => total + object.size, 0)
   if (stored.length >= QUOTA.files || bytes + file.size > QUOTA.bytes) {
-    return Response.json(
-      {
-        error:
-          "You have reached your limit for reference uploads. They clear a day after they are added.",
-        code: "upload_quota",
-      },
-      { status: 429 }
+    return apiError(
+      429,
+      "upload_quota",
+      "You have reached your limit for reference uploads. They clear a day after they are added."
     )
   }
 
