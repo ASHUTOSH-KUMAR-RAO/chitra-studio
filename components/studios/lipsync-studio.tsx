@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { CheckIcon, SparkleIcon } from "lucide-react"
 
+import { VoiceMark } from "@/components/art/waveform"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { OptionSelect } from "@/components/studio/option-select"
 import { UploadSlot } from "@/components/studio/upload-slot"
@@ -22,7 +23,6 @@ import {
   LIPSYNC_VOICES,
   findChoice,
   lipsyncMaxChars,
-  type LipsyncVoice,
 } from "@/lib/studios"
 import { usePickedPrompt } from "@/lib/studio-draft"
 import type { Upload } from "@/lib/upload"
@@ -31,12 +31,6 @@ import { cn } from "@/lib/utils"
 /** Keeps a setting when the new model offers it, else takes the model's first. */
 function keep<T>(options: readonly T[], current: T) {
   return options.includes(current) ? current : options[0]
-}
-
-function gradient(voice: LipsyncVoice) {
-  return {
-    backgroundImage: `linear-gradient(160deg, ${voice.colors[0]}, ${voice.colors[1]})`,
-  }
 }
 
 /**
@@ -88,11 +82,11 @@ export function LipsyncStudio() {
 
   return (
     <>
-      <div className="flex flex-col items-center gap-4 pt-4 lg:pt-6">
+      <div className="flex flex-col items-center gap-2 pt-2">
         <p className="text-[13px]/4 font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           Lipsync Studio
         </p>
-        <h1 className="max-w-190 text-center font-heading text-[30px]/8.5 font-bold tracking-[-0.02em] uppercase sm:text-[44px]/12 xl:text-[56px]/14.5">
+        <h1 className="text-center title-page">
           Make any portrait <span className="text-primary">talk</span>
         </h1>
       </div>
@@ -202,20 +196,21 @@ export function LipsyncStudio() {
           aria-label="Voice"
           className="grid w-full grid-cols-2 items-stretch @lg:grid-cols-3 @4xl:grid-cols-5"
         >
-          {LIPSYNC_VOICES.map((candidate) => (
+          {LIPSYNC_VOICES.map((candidate, index) => (
             <ToggleGroupItem
               key={candidate.id}
               value={candidate.id}
-              style={gradient(candidate)}
-              className="group/voice relative h-auto min-h-29 min-w-0 flex-col items-start justify-end gap-0.5 rounded-[14px] border-2 border-transparent p-3 text-left whitespace-normal text-white hover:text-white aria-pressed:border-primary aria-pressed:text-white"
+              className="group/voice relative h-auto min-h-29 min-w-0 flex-col items-start justify-end gap-0.5 rounded-[14px] border-2 border-border bg-card p-3 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-secondary"
             >
+              {/* Audio voices take the first eight shapes. */}
+              <VoiceMark shape={8 + index} className="mb-auto size-12 text-muted-foreground group-aria-pressed/voice:text-primary" />
               <span className="absolute top-2.5 right-2.5 hidden size-5.5 items-center justify-center rounded-full bg-primary text-primary-foreground group-aria-pressed/voice:flex">
                 <CheckIcon aria-hidden="true" className="size-3" strokeWidth={3.5} />
               </span>
-              <span className="font-heading text-[15px]/4.5 font-bold uppercase">
+              <span className="text-[15px]/4.5 font-semibold">
                 {candidate.name}
               </span>
-              <span className="text-xs/4 font-normal text-white/80">
+              <span className="text-xs/4 font-normal text-muted-foreground">
                 {candidate.tone}
               </span>
             </ToggleGroupItem>

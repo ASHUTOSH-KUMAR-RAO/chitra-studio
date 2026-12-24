@@ -1,13 +1,14 @@
-import Image from "next/image"
 import Link from "next/link"
 
-import { PresetArt } from "@/components/art/preset-art"
+import { Photo } from "@/components/landing/photo"
+import { PresetPhoto } from "@/components/preset-photo"
+import type { PhotoId } from "@/lib/media"
 import type { Preset } from "@/lib/presets"
 import { cn } from "@/lib/utils"
 
 type PresetCardProps = {
-  /** A preset, drawn from its slug, or anything else with an image and a name over it. */
-  preset: Pick<Preset, "slug" | "name"> | { name: string; image: string }
+  /** A camera move, shown with its own photo, or anything else with a photo and a name over it. */
+  preset: Pick<Preset, "slug" | "name"> | { name: string; photo: PhotoId }
   /** A line under the name. */
   description?: string
   selected?: boolean
@@ -25,27 +26,18 @@ export function PresetCard({
   onSelect,
   className,
 }: PresetCardProps) {
+  const move = "slug" in preset ? preset.slug : undefined
+  const sizes = "(min-width: 1280px) 17vw, (min-width: 768px) 33vw, 50vw"
   const classes = cn(
-    "relative flex items-end overflow-clip rounded-[12px] border-2 border-transparent p-3 text-left outline-none transition-[filter] hover:brightness-110 focus-visible:ring-3 focus-visible:ring-ring/50",
+    "relative flex items-end overflow-clip rounded-[12px] border-2 border-transparent text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+    move ? "move" : "hover:border-primary/60",
     selected && "border-primary",
     className
   )
   const content = (
     <>
-      {"image" in preset ? (
-        <Image
-          src={preset.image}
-          alt=""
-          fill
-          sizes="(min-width: 1280px) 17vw, (min-width: 768px) 33vw, 50vw"
-          className="object-cover"
-        />
-      ) : (
-        <PresetArt slug={preset.slug} className="absolute inset-0 size-full" />
-      )}
-      {/* Darkens the bottom of the artwork so the name stays readable. */}
-      <span className="absolute inset-x-0 bottom-0 h-[42%] bg-linear-to-b from-transparent to-black/85" />
-      <span className="relative flex flex-col gap-0.5 text-media-foreground">
+      {"photo" in preset ? <Photo id={preset.photo} sizes={sizes} /> : <PresetPhoto slug={preset.slug} sizes={sizes} />}
+      <span className="photo-scrim absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-3 pt-10 text-media-foreground">
         <span
           className={cn(
             "font-heading text-[15px]/5 font-semibold",
@@ -63,7 +55,7 @@ export function PresetCard({
 
   if (href) {
     return (
-      <Link href={href} onClick={onSelect} className={classes}>
+      <Link href={href} onClick={onSelect} className={classes} data-move={move} data-hint>
         {content}
       </Link>
     )
@@ -75,6 +67,8 @@ export function PresetCard({
       aria-pressed={selected}
       onClick={onSelect}
       className={classes}
+      data-move={move}
+      data-hint
     >
       {content}
     </button>

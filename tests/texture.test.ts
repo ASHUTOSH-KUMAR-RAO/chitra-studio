@@ -24,3 +24,10 @@ test.each([":root", ":root.dark"])("text stays AA where it crosses a lens line (
       expect(contrast(token(text), line), `${text} on ${ground}`).toBeGreaterThanOrEqual(4.5)
   }
 })
+
+test("text on a photo stays AA, even over a white one", () => {
+  const scrim = Number(css.match(/rgb\(0 0 0 \/ ([\d.]+)\) calc\(100% - 2\.5rem\)/)![1])
+  const ground = [255, 255, 255].map((c) => c * (1 - scrim))
+  for (const name of ["media-foreground", "media-muted", "media-accent"])
+    expect(contrast(rgb(css.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))![1]), ground), name).toBeGreaterThanOrEqual(4.5)
+})

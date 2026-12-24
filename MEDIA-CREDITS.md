@@ -1,6 +1,6 @@
 # Media credits
 
-The photos and clips on the landing page are stock media, not AI output.
+The photos and clips on the landing page, on the sign-in screens and inside the app are stock media, not AI output.
 
 **The MIT licence in `LICENSE` covers the code only. It does not cover this media.** Each item stays under the licence of its source: [Unsplash License](https://unsplash.com/license) or [Pexels License](https://www.pexels.com/license/). Do not redistribute the files on their own.
 
@@ -12,7 +12,7 @@ Photos are in `public/media/`, resized and converted to WebP. The dolly zoom pho
 | Hero lens: city | Jack Cohen | [page](https://unsplash.com/photos/lighted-concrete-building-during-daytime-FGjR4IGwP7U) | Unsplash License |
 | Hero lens: forest | Brendan Beale | [page](https://unsplash.com/photos/green-trees-under-white-clouds-YJsw2TfZ_F4) | Unsplash License |
 | Showcase: lighthouse | 珂 许 | [page](https://unsplash.com/photos/flock-of-flying-birds-and-lighthouse-_JdB2UenEbA) | Unsplash License |
-| Showcase: city | Andre Benz | [page](https://unsplash.com/photos/person-in-grey-raincoat-and-orange-car-crossing-the-intersection-lQTf_EUo6Fk) | Unsplash License |
+| Showcase: city | Todd Diemer | [page](https://unsplash.com/photos/person-walking-on-street-while-holding-black-umbrella-near-cars-on-road-at-nighttime-uFomxGheuGk) | Unsplash License |
 | Showcase: forest | Matthew | [page](https://unsplash.com/photos/a-body-of-water-with-trees-and-the-sun-in-the-background-voBSJOTN7Z4) | Unsplash License |
 | What you can make: video | Renan Brun | [page](https://unsplash.com/photos/black-and-gray-dslr-camera-on-tripod-kG52KwOxQeo) | Unsplash License |
 | What you can make: image | Dan Cook | [page](https://unsplash.com/photos/black-white-and-red-abstract-painting-KtQSnF8GNcc) | Unsplash License |
@@ -42,6 +42,21 @@ Photos are in `public/media/`, resized and converted to WebP. The dolly zoom pho
 | Who it is for: small businesses | Waldemar Brandt | [page](https://unsplash.com/photos/woman-wearing-gray-cardigan-holding-flower-bouquet-q3RGXuBc_SU) | Unsplash License |
 | Who it is for: developers | Tim van der Kuip | [page](https://unsplash.com/photos/a-man-sitting-at-a-desk-with-a-drink-in-front-of-him-wqtDizNUOrM) | Unsplash License |
 | How it works: download | Kari Shea | [page](https://unsplash.com/photos/macbook-pro-on-top-of-brown-table-1SAnrIxw5OY) | Unsplash License |
+| Ad format: UGC | Mona Jain | [page](https://unsplash.com/photos/black-and-silver-camera-with-black-tripod-AJRZMx9XV7M) | Unsplash License |
+| Ad format: Unboxing | Finde Zukunft | [page](https://unsplash.com/photos/person-holding-brown-wooden-chopping-board-1vFtsAgKJOI) | Unsplash License |
+| Ad format: Hyper motion | Vinicius "amnx" Amano | [page](https://unsplash.com/photos/clear-drinking-glass-with-ice-cubes-V1zGiNVPumM) | Unsplash License |
+| Ad format: TV spot | Mohamed Benziane | [page](https://unsplash.com/photos/three-old-vintage-televisions-stacked-vertically-in-a-dark-room-oG_Tv20f48o) | Unsplash License |
+| Ad format: Tutorial | SwapnIl Dwivedi | [page](https://unsplash.com/photos/person-molding-vase-w46tRF64qNc) | Unsplash License |
+| Ad format: Product shot | Rae Wallis | [page](https://unsplash.com/photos/clear-glass-bottle-with-orange-liquid-6uNdAlvwf98) | Unsplash License |
+| Genre: General | Harald Müller | [page](https://unsplash.com/photos/black-and-gray-electronic-device-ACAJGonG8rA) | Unsplash License |
+| Genre: Action | Erik Mclean | [page](https://unsplash.com/photos/silhouette-of-man-riding-motocross-dirt-bike-on-mid-air-during-sunset-Vm84dQdolOs) | Unsplash License |
+| Genre: Epic | Patti Black | [page](https://unsplash.com/photos/person-on-mountain-ridge-with-sunbeams-PHAEwjnN2us) | Unsplash License |
+| Genre: Drama | Sam Melchor | [page](https://unsplash.com/photos/a-window-with-a-plant-in-front-of-it-eYfusaPyqV0) | Unsplash License |
+| Genre: Comedy | Milo Bunnik | [page](https://unsplash.com/photos/green-banana-fruit-on-brown-wooden-table-4I_LKUwq3ac) | Unsplash License |
+| Genre: Horror | Bojun Liu | [page](https://unsplash.com/photos/a-house-in-the-middle-of-a-field-at-night-SXMYRgtBbq4) | Unsplash License |
+| Genre: Noir | Ronaldo Santos | [page](https://unsplash.com/photos/a-man-with-a-hat-standing-in-the-dark-qj6BRaLez-8) | Unsplash License |
+| Edit mode: Motion transfer | Ahmad Odeh | [page](https://unsplash.com/photos/time-lapse-photography-of-man-dancing-ckm1yAe6jhU) | Unsplash License |
+| Edit mode: Element swap | Nerfee Mirandilla | [page](https://unsplash.com/photos/bunch-of-oranges-on-gray-surface-V8-WiXIoYOU) | Unsplash License |
 | Clip, not in this repository: `general.mp4` | Claudio Superclaudioo | [page](https://www.pexels.com/video/golden-sunset-on-a-beach-seen-by-drone-5849755/) | Pexels License |
 | Clip, not in this repository: `fpv-drone.mp4` | ste n | [page](https://www.pexels.com/video/aerial-shot-of-rocky-mountain-2977311/) | Pexels License |
 | Clip, not in this repository: `handheld.mp4` | K (@kelly) | [page](https://www.pexels.com/video/a-street-full-of-people-2881978/) | Pexels License |

@@ -13,6 +13,7 @@ export default function HistoryPage() {
       <PanelHeader>
         <PanelTabs />
       </PanelHeader>
+      <h1 className="title-tool shrink-0 px-4 pb-3">Your videos</h1>
       <JobFeed kind="video" />
     </>
   )

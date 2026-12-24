@@ -87,12 +87,3 @@ export const DEFAULT_PRESET = presets[0]
 export function getPreset(slug: string) {
   return presets.find((candidate) => candidate.slug === slug)
 }
-
-export const trendingPresets = [
-  "dolly-zoom",
-  "fpv-drone",
-  "bullet-time",
-  "360-orbit",
-  "handheld",
-  "whip-pan",
-].map((slug) => getPreset(slug)!)

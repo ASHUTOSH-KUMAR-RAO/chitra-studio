@@ -35,13 +35,18 @@ function bump(kind: GenerationKind) {
 /** Reloads the user's generations of one kind from the server. */
 export async function refreshJobs(kind: GenerationKind) {
   const load = bump(kind)
+  // A first load that fails still ends, on an empty list.
+  const settle = () => {
+    if (load === latestLoad.get(kind) && !jobs.has(kind)) setJobs(kind, EMPTY)
+  }
   try {
     const response = await fetch(`/api/generations?kind=${kind}`)
-    if (!response.ok) return
+    if (!response.ok) return settle()
     const result: { jobs: Job[] } = await response.json()
     if (load === latestLoad.get(kind)) setJobs(kind, result.jobs)
   } catch {
     // Offline or interrupted; the jobs already shown stay as they are.
+    settle()
   }
 }
 
@@ -52,21 +57,33 @@ export function settleJobs(kind: GenerationKind) {
 
 /** The signed-in user's generations of one kind, newest first. */
 export function useJobs(kind: GenerationKind) {
-  const userId = authClient.useSession().data?.user.id
+  const { data: session, isPending } = authClient.useSession()
+  const userId = session?.user.id
 
   useEffect(() => {
+    // Nothing is known about the list until the session is.
+    if (isPending) return
     if (userId) {
       void refreshJobs(kind)
     } else {
       bump(kind)
       setJobs(kind, EMPTY)
     }
-  }, [userId, kind])
+  }, [userId, isPending, kind])
 
   return useSyncExternalStore(
     subscribe,
     () => jobs.get(kind) ?? EMPTY,
     () => EMPTY
+  )
+}
+
+/** True until the first load of a kind has ended. Use beside `useJobs`. */
+export function useJobsLoading(kind: GenerationKind) {
+  return useSyncExternalStore(
+    subscribe,
+    () => !jobs.has(kind),
+    () => true
   )
 }
 

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { SettingsIcon } from "lucide-react"
 
 import { AccountActions } from "@/components/account-actions"
 import { Logo } from "@/components/logo"
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils"
 
 const navItemClass = cn(
   buttonVariants({ variant: "ghost" }),
-  "rounded-md px-3 text-subtle data-active:bg-secondary data-active:text-foreground"
+  "rounded-md px-3 text-subtle data-active:bg-secondary data-active:font-semibold data-active:text-foreground"
 )
 
 export function TopNav() {
@@ -18,7 +19,7 @@ export function TopNav() {
       <div className="flex items-center gap-5">
         <Link href="/" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           {/* The mark alone until there is room for the name. */}
-          <Logo className="max-lg:[&>span]:hidden" />
+          <Logo className="max-lg:[&>span]:sr-only" />
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1 max-md:hidden">
           <NavLink href="/explore" exact className={navItemClass}>
@@ -39,6 +40,14 @@ export function TopNav() {
         </nav>
       </div>
       <div className="flex items-center gap-2 sm:gap-2.5">
+        <NavLink
+          href="/settings"
+          aria-label="Settings"
+          title="Settings"
+          className={cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), "data-active:bg-secondary")}
+        >
+          <SettingsIcon aria-hidden="true" />
+        </NavLink>
         <ThemeToggle />
         <AccountActions />
       </div>

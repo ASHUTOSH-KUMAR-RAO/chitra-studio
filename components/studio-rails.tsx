@@ -5,8 +5,8 @@ import { pickFormat, pickGenre } from "@/lib/studio-draft"
 import {
   CINEMA_GENRES,
   MARKETING_FORMATS,
-  formatImage,
-  genreImage,
+  formatPhoto,
+  genrePhoto,
 } from "@/lib/studios"
 
 const railClass = "grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6"
@@ -18,7 +18,7 @@ export function FormatRail() {
       {MARKETING_FORMATS.map((format) => (
         <PresetCard
           key={format.id}
-          preset={{ name: format.name, image: formatImage(format.id) }}
+          preset={{ name: format.name, photo: formatPhoto(format.id) }}
           description={format.description}
           href="/studios/marketing"
           onSelect={() => pickFormat(format.id)}
@@ -39,7 +39,7 @@ export function GenreRail() {
       {genres.map((genre) => (
         <PresetCard
           key={genre.id}
-          preset={{ name: genre.name, image: genreImage(genre.id) }}
+          preset={{ name: genre.name, photo: genrePhoto(genre.id) }}
           href="/studios/cinema"
           onSelect={() => pickGenre(genre.id)}
           className="aspect-square"

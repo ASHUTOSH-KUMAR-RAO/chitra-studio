@@ -1,22 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { DownloadIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
+import { CheckIcon, DownloadIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 
 import { ClipPlayer } from "@/components/audio/clip-player"
 import { Rail, StudioLayout } from "@/components/studio/studio-layout"
+import { Loading } from "@/components/loading"
+import { VoiceMark } from "@/components/art/waveform"
+import { AudioExamples } from "@/components/example-cards"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { formatTimestamp } from "@/components/studio/job-meta"
 import { OptionSelect } from "@/components/studio/option-select"
 import { RunStatus } from "@/components/studio/run-status"
+import { PanelTitle, ToolHeading } from "@/components/studio/tool-heading"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty"
 import {
   InputGroup,
   InputGroupAddon,
@@ -35,11 +33,11 @@ import {
   getVoice,
 } from "@/lib/catalog"
 import type { AudioSettings, Job } from "@/lib/generation"
-import { removeJob, useJobs } from "@/lib/jobs"
+import { removeJob, useJobs, useJobsLoading } from "@/lib/jobs"
 import { usePickedPrompt } from "@/lib/studio-draft"
 import { cn } from "@/lib/utils"
 
-const clipClass = "flex min-h-33 shrink-0 items-center gap-4.5 rounded-xl border px-4.5 py-4"
+const clipClass = "flex min-h-33 shrink-0 items-center gap-4.5 rounded-xl border px-4.5 py-4 max-sm:flex-wrap"
 
 function Clip({ job }: { job: Job }) {
   const settings = job.settings as AudioSettings
@@ -78,7 +76,7 @@ function Clip({ job }: { job: Job }) {
             <>
               <Spinner className="size-11 shrink-0 text-primary" />
               <div className="flex flex-col gap-1.5">
-                <p className="font-heading text-[15px] font-bold uppercase">
+                <p className="text-[15px] font-semibold">
                   {lost ? "Lost the connection" : (step ?? "Starting")}
                 </p>
                 <p className="text-[13px] text-muted-foreground">
@@ -96,14 +94,14 @@ function Clip({ job }: { job: Job }) {
 
   return (
     <li className={cn(clipClass, "bg-background")}>
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5 max-sm:basis-full">
         <ClipPlayer src={output.url} label={`${voice?.name ?? "voiceover"} clip`} />
         <p className="line-clamp-2 text-[13px]/4.75 text-muted-foreground">
           {settings.prompt}
         </p>
       </div>
-      <div className="flex w-37.5 shrink-0 flex-col gap-2">
-        <p className="font-heading text-[15px] font-bold text-primary uppercase">
+      <div className="flex w-37.5 shrink-0 flex-col gap-2 max-sm:flex-1">
+        <p className="text-[15px] font-semibold text-primary">
           {voice?.name}
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -136,6 +134,7 @@ function Clip({ job }: { job: Job }) {
 /** Text to Speech: a script, a voice and a model, and the clips made so far. */
 export function AudioStudio() {
   const jobs = useJobs("audio")
+  const loading = useJobsLoading("audio")
   const [script, setScript] = useState("")
   usePickedPrompt("audio", setScript)
   const [voice, setVoice] = useState(VOICES[0].id)
@@ -149,16 +148,17 @@ export function AudioStudio() {
     voice,
   }
 
+  function fill(text: string) {
+    setScript(text)
+    document.getElementById("script")?.focus()
+  }
+
   return (
     <StudioLayout>
       <Rail>
-        <div className="flex shrink-0 border-b">
-          <h1 className="flex h-9 items-center border-b-2 border-primary text-sm font-semibold">
-            Text to Speech
-          </h1>
-        </div>
+        <ToolHeading>Text to speech</ToolHeading>
 
-        <InputGroup className="min-h-50 shrink-0 rounded-xl">
+        <InputGroup className="min-h-34 shrink-0 rounded-xl">
           <InputGroupAddon align="block-start" className="px-3 pt-3">
             <Label htmlFor="script" className="text-xs/4 text-muted-foreground">
               Script
@@ -189,19 +189,18 @@ export function AudioStudio() {
             aria-label="Voice"
             className="grid w-full grid-cols-2"
           >
-            {VOICES.map((candidate) => (
+            {VOICES.map((candidate, index) => (
               <ToggleGroupItem
                 key={candidate.id}
                 value={candidate.id}
-                className="group/voice h-13 justify-start gap-2.5 rounded-[10px] border-[1.5px] border-transparent bg-muted px-2.5 aria-pressed:border-primary aria-pressed:bg-muted"
+                className="group/voice relative h-11 justify-start gap-2.5 rounded-[10px] border-[1.5px] border-transparent bg-muted px-2.5 aria-pressed:border-primary aria-pressed:bg-secondary"
               >
-                <span
-                  aria-hidden="true"
-                  className="size-6.5 shrink-0 rounded-[7px]"
-                  style={{ backgroundColor: candidate.color }}
-                />
+                <VoiceMark shape={index} className="size-7.5 shrink-0 text-muted-foreground group-aria-pressed/voice:text-primary" />
+                <span className="absolute -top-1 -right-1 hidden size-4 items-center justify-center rounded-full bg-primary text-primary-foreground group-aria-pressed/voice:flex">
+                  <CheckIcon aria-hidden="true" className="size-2.5" strokeWidth={3.5} />
+                </span>
                 <span className="flex min-w-0 flex-col items-start gap-px">
-                  <span className="font-heading text-[13px] font-bold uppercase group-aria-pressed/voice:text-primary">
+                  <span className="text-[13px] font-semibold group-aria-pressed/voice:text-primary">
                     {candidate.name}
                   </span>
                   <span className="truncate text-[11px] font-normal text-muted-foreground">
@@ -227,25 +226,21 @@ export function AudioStudio() {
 
         <GenerateButton
           settings={settings.prompt ? settings : null}
+          missing="Add a script to generate"
           onStarted={() => setScript("")}
         />
       </Rail>
 
       <Panel>
         <PanelHeader>
-          <h2 className="font-heading text-lg/5.5 font-bold uppercase">History</h2>
+          <PanelTitle>History</PanelTitle>
         </PanelHeader>
-        {jobs.length === 0 ? (
-          <Empty className="flex-1">
-            <EmptyHeader>
-              <EmptyTitle className="font-heading font-bold uppercase">
-                Ready to give your scene a voice?
-              </EmptyTitle>
-              <EmptyDescription>
-                Voiceovers you record show up here.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+        {loading ? (
+          <Loading label="Loading your history" />
+        ) : jobs.length === 0 ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <AudioExamples onPick={fill} />
+          </ScrollArea>
         ) : (
           <ScrollArea className="min-h-0 flex-1">
             <ul className="flex flex-col gap-2.5 px-4 pb-4">

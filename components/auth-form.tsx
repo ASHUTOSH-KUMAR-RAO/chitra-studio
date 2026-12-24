@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Spinner } from "@/components/ui/spinner"
 import { authClient } from "@/lib/auth-client"
 
 const COPY = {
@@ -75,18 +76,18 @@ export function AuthForm({
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4 px-4">
-      <h1 className="font-heading text-2xl font-bold">{title}</h1>
+      <h1 className="title-page">{title}</h1>
 
       <form method="post" onSubmit={submit} className="flex flex-col gap-3">
         {mode === "sign-up" && (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" name="name" autoComplete="name" required />
+            <Input id="name" name="name" autoComplete="name" required className="h-10" />
           </div>
         )}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" autoComplete="email" required />
+          <Input id="email" name="email" type="email" autoComplete="email" required className="h-10" />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="password">Password</Label>
@@ -97,6 +98,7 @@ export function AuthForm({
             autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
             minLength={mode === "sign-up" ? 8 : undefined}
             required
+            className="h-10"
           />
         </div>
         {error && (
@@ -104,18 +106,19 @@ export function AuthForm({
             {error}
           </p>
         )}
-        <Button type="submit" size="lg" disabled={busy}>
+        <Button type="submit" size="lg" disabled={busy} className="h-10 font-semibold">
+          {busy && <Spinner data-icon="inline-start" />}
           {title}
         </Button>
       </form>
 
       {google && (
-        <Button variant="outline" size="lg" onClick={signInWithGoogle}>
+        <Button variant="outline" size="lg" onClick={signInWithGoogle} className="h-10">
           Continue with Google
         </Button>
       )}
 
-      <Link href={other.href} className="text-sm text-muted-foreground underline">
+      <Link href={other.href} className="self-start rounded-sm text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
         {other.text}
       </Link>
     </div>
