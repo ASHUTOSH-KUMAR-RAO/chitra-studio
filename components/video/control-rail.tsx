@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { PencilIcon, SparklesIcon, Volume1Icon, VolumeXIcon } from "lucide-react"
 
-import { PresetArt } from "@/components/art/preset-art"
+import { PresetPhoto } from "@/components/preset-photo"
 import { Rail } from "@/components/studio/studio-layout"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { OptionSelect } from "@/components/studio/option-select"
@@ -83,7 +83,9 @@ export function ControlRail() {
       <RailTabs />
 
       <div className="shrink-0 overflow-clip rounded-xl bg-media text-media-foreground">
-        <PresetArt slug={preset.slug} className="h-32 w-full" />
+        <div className="relative h-32 w-full">
+          <PresetPhoto slug={preset.slug} sizes="(min-width: 1024px) 332px, 100vw" loading="eager" />
+        </div>
         <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
           <div className="min-w-0">
             <p className="truncate text-sm/5 font-semibold text-media-accent">

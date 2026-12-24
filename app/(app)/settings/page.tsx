@@ -10,7 +10,7 @@ export default function SettingsPage() {
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-4 pb-10">
-        <h1 className="text-2xl/8 font-semibold">Settings</h1>
+        <h1 className="title-page">Settings</h1>
         <ProfileSection />
         <ThemeSection />
         <ApiKeySection />

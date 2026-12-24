@@ -76,7 +76,7 @@ export function AuthForm({
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4 px-4">
-      <h1 className="font-display text-3xl/[1.3]">{title}</h1>
+      <h1 className="title-page">{title}</h1>
 
       <form method="post" onSubmit={submit} className="flex flex-col gap-3">
         {mode === "sign-up" && (

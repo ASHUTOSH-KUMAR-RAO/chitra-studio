@@ -1,12 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { DownloadIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
+import { CheckIcon, DownloadIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react"
 
 import { ClipPlayer } from "@/components/audio/clip-player"
 import { Rail, StudioLayout } from "@/components/studio/studio-layout"
 import { Loading } from "@/components/loading"
-import { ExamplePrompts } from "@/components/example-prompts"
+import { VoiceMark } from "@/components/art/waveform"
+import { AudioExamples } from "@/components/example-cards"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { formatTimestamp } from "@/components/studio/job-meta"
 import { OptionSelect } from "@/components/studio/option-select"
@@ -31,7 +32,6 @@ import {
   getSpeechModel,
   getVoice,
 } from "@/lib/catalog"
-import { EXAMPLE_PROMPTS } from "@/lib/examples"
 import type { AudioSettings, Job } from "@/lib/generation"
 import { removeJob, useJobs, useJobsLoading } from "@/lib/jobs"
 import { usePickedPrompt } from "@/lib/studio-draft"
@@ -189,17 +189,16 @@ export function AudioStudio() {
             aria-label="Voice"
             className="grid w-full grid-cols-2"
           >
-            {VOICES.map((candidate) => (
+            {VOICES.map((candidate, index) => (
               <ToggleGroupItem
                 key={candidate.id}
                 value={candidate.id}
-                className="group/voice h-11 justify-start gap-2.5 rounded-[10px] border-[1.5px] border-transparent bg-muted px-2.5 aria-pressed:border-primary aria-pressed:bg-muted"
+                className="group/voice relative h-11 justify-start gap-2.5 rounded-[10px] border-[1.5px] border-transparent bg-muted px-2.5 aria-pressed:border-primary aria-pressed:bg-secondary"
               >
-                <span
-                  aria-hidden="true"
-                  className="size-6.5 shrink-0 rounded-[7px]"
-                  style={{ backgroundColor: candidate.color }}
-                />
+                <VoiceMark shape={index} className="size-7.5 shrink-0 text-muted-foreground group-aria-pressed/voice:text-primary" />
+                <span className="absolute -top-1 -right-1 hidden size-4 items-center justify-center rounded-full bg-primary text-primary-foreground group-aria-pressed/voice:flex">
+                  <CheckIcon aria-hidden="true" className="size-2.5" strokeWidth={3.5} />
+                </span>
                 <span className="flex min-w-0 flex-col items-start gap-px">
                   <span className="text-[13px] font-semibold group-aria-pressed/voice:text-primary">
                     {candidate.name}
@@ -240,9 +239,7 @@ export function AudioStudio() {
           <Loading label="Loading your history" />
         ) : jobs.length === 0 ? (
           <ScrollArea className="min-h-0 flex-1">
-            <div className="px-4 pt-6 pb-8">
-              <ExamplePrompts prompts={EXAMPLE_PROMPTS.audio} onPick={fill} />
-            </div>
+            <AudioExamples onPick={fill} />
           </ScrollArea>
         ) : (
           <ScrollArea className="min-h-0 flex-1">

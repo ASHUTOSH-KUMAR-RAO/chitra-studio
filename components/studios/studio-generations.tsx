@@ -161,11 +161,14 @@ export function StudioGenerations({
       router.push(`/studios/${kind}`)
     })
 
+  // With a form above, that form's page already has its h1.
+  const Heading = onExample ? "h2" : "h1"
+
   return (
     <section className="flex w-full flex-col gap-3">
       {title && (
         <div className="flex items-baseline gap-2.5">
-          <h2 className="text-lg/6 font-semibold">{title}</h2>
+          <Heading className={onExample ? "text-lg/6 font-semibold" : "title-page"}>{title}</Heading>
           <p className="text-[13px]/4 text-faint">
             {jobs.length} {jobs.length === 1 ? unit : `${unit}s`}
           </p>

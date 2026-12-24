@@ -1,37 +1,29 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { ChevronRightIcon } from "lucide-react"
 
-import { ModeArt, PresetArt } from "@/components/art/preset-art"
-import { SceneArt } from "@/components/art/scenes"
-import { VoiceArt } from "@/components/art/voice-art"
+import { Photo, StockNote } from "@/components/landing/photo"
 import { NewBadge } from "@/components/new-badge"
 import { PromptRail } from "@/components/prompt-rail"
 import { FormatRail, GenreRail } from "@/components/studio-rails"
 import { TrendingPresets } from "@/components/trending-presets"
 import { buttonVariants } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { formatImage, genreImage } from "@/lib/studios"
+import type { PhotoId } from "@/lib/media"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Explore" }
 
-const art = "absolute inset-0 size-full"
-
-function still(src: string) {
-  return <Image src={src} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
-}
-
-const tools: { title: string; description: string; href: string; art: React.ReactNode; isNew?: boolean }[] = [
-  { title: "Create video", description: "A prompt or an image becomes a video", href: "/video", art: <SceneArt index={0} className={art} /> },
-  { title: "Edit video", description: "Transfer motion or swap an element", href: "/video/edit", art: <ModeArt mode="motion" className={art} /> },
-  { title: "Image", description: "Generate and edit stills", href: "/image", art: <SceneArt index={2} className={art} /> },
-  { title: "Audio", description: "Turn a script into a voiceover", href: "/audio", art: <VoiceArt className={art} /> },
-  { title: "Cinema Studio", description: "Direct the shot like a film set", href: "/studios/cinema", art: still(genreImage("noir")), isNew: true },
-  { title: "Lipsync Studio", description: "Make any portrait talk", href: "/studios/lipsync", art: still(genreImage("drama")) },
-  { title: "Marketing Studio", description: "Product photo to video ad", href: "/studios/marketing", art: still(formatImage("hyper-motion")) },
-  { title: "Camera presets", description: "Pick the move before you shoot", href: "/video/presets", art: <PresetArt slug="360-orbit" className={art} /> },
+// Eight different photos: none repeats on the first screen.
+const tools: { title: string; description: string; href: string; photo: PhotoId; position?: string; isNew?: boolean }[] = [
+  { title: "Create video", description: "A prompt or an image becomes a video", href: "/video", photo: "make-video", position: "75% 80%" },
+  { title: "Edit video", description: "Transfer motion or swap an element", href: "/video/edit", photo: "edit-motion" },
+  { title: "Image", description: "Generate and edit stills", href: "/image", photo: "make-image" },
+  { title: "Audio", description: "Turn a script into a voiceover", href: "/audio", photo: "make-voice" },
+  { title: "Cinema Studio", description: "Direct the shot like a film set", href: "/studios/cinema", photo: "studio-cinema", isNew: true },
+  { title: "Lipsync Studio", description: "Make any portrait talk", href: "/studios/lipsync", photo: "studio-lipsync" },
+  { title: "Marketing Studio", description: "Product photo to video ad", href: "/studios/marketing", photo: "studio-marketing", position: "50% 35%" },
+  { title: "Camera presets", description: "Pick the move before you shoot", href: "/video/presets", photo: "move-360-orbit" },
 ]
 
 function Rail({
@@ -69,12 +61,14 @@ export default function ExplorePage() {
     <ScrollArea className="min-h-0 flex-1">
       <div className="mx-auto flex w-full max-w-page flex-col gap-9 px-4 pt-2 pb-8">
         <section aria-labelledby="tools-title" className="flex shrink-0 flex-col gap-4">
-          {/* The lens lines sit behind the heading only, never behind the cards. */}
-          <div className="lens-texture flex flex-col gap-1 py-4">
-            <h1 id="tools-title" className="font-display text-3xl/[1.3] sm:text-4xl/[1.3]">
-              What will you make?
-            </h1>
-            <p className="text-sm/5 text-muted-foreground">Every tool starts here. Nothing runs until you press Generate.</p>
+          <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-8">
+            <div className="flex flex-col gap-1">
+              <h1 id="tools-title" className="title-page">
+                What will you make?
+              </h1>
+              <p className="text-sm/5 text-muted-foreground">Every tool starts here. Nothing runs until you press Generate.</p>
+            </div>
+            <div aria-hidden="true" className="lens-texture lens-fade h-8 sm:h-16 sm:flex-1" />
           </div>
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {tools.map((tool) => (
@@ -84,7 +78,12 @@ export default function ExplorePage() {
                   className="group flex h-full flex-col overflow-clip rounded-xl border bg-card transition-colors hover:bg-muted"
                 >
                   <span aria-hidden="true" className="relative block aspect-16/9 overflow-clip bg-media lg:aspect-2/1">
-                    {tool.art}
+                    <Photo
+                      id={tool.photo}
+                      loading="eager"
+                      sizes="(min-width: 1024px) 25vw, 50vw"
+                      {...(tool.position && { style: { objectPosition: tool.position } })}
+                    />
                   </span>
                   <span className="flex flex-col gap-0.75 p-3.5">
                     <span className="flex items-center gap-2">
@@ -111,6 +110,7 @@ export default function ExplorePage() {
         <Rail title="Direct a scene" hint="Pick a genre, describe the shot" href="/studios/cinema" link="Cinema Studio">
           <GenreRail />
         </Rail>
+        <StockNote text="Photos are stock media, not AI output." />
       </div>
     </ScrollArea>
   )

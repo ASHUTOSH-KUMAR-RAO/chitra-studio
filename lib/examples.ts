@@ -1,9 +1,10 @@
 /** Prompts an empty panel offers. Choosing one only fills the form. */
 export const EXAMPLE_PROMPTS = {
+  // Each prompt describes the stock photo shown with it (lib/media.json).
   image: [
-    "A hand-painted poster of a city street in the rain, one orange umbrella",
-    "A glass bottle on wet stone in morning light, product photo",
-    "A lighthouse keeper reading by lamplight, 35mm film still",
+    { shot: "idea-marketing", prompt: "A square bottle of amber perfume with a black cap on a glossy white surface, studio product photo" },
+    { shot: "idea-cinema", prompt: "An empty tram platform at night, a yellow safety strip leading into the dark, 35mm film still" },
+    { shot: "move-crash-zoom", prompt: "Close-up of an eagle owl with bright orange eyes, sharp feather detail, wildlife photo" },
   ],
   audio: [
     "Every story starts with a single frame. This one starts at dusk.",

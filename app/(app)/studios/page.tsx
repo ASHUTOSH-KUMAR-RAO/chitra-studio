@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
+import { Photo } from "@/components/landing/photo"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { STUDIOS } from "@/lib/studios"
 
@@ -12,12 +12,14 @@ export default function StudiosPage() {
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="mx-auto flex w-full max-w-288 flex-col gap-6 px-4 pb-8">
-        {/* The lens lines sit behind the heading only. */}
-        <div className="lens-texture flex flex-col gap-1.5 py-6 sm:py-8">
-          <h1 className="font-display text-3xl/[1.3] sm:text-4xl/[1.3]">Studios</h1>
-          <p className="text-sm/5 text-muted-foreground">
-            Workspaces built for one job each, so you never start from a blank prompt.
-          </p>
+        <div className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:gap-8 sm:py-8">
+          <div className="flex flex-col gap-1.5">
+            <h1 className="title-page">Studios</h1>
+            <p className="text-sm/5 text-muted-foreground">
+              Workspaces built for one job each, so you never start from a blank prompt.
+            </p>
+          </div>
+          <div aria-hidden="true" className="lens-texture lens-fade h-8 sm:h-16 sm:flex-1" />
         </div>
 
         <section aria-label="All studios">
@@ -29,13 +31,13 @@ export default function StudiosPage() {
                   className="group flex h-full flex-col gap-3.5 rounded-[18px] border bg-panel px-2.5 pt-2.5 pb-4 outline-none transition-colors hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <div className="relative h-65 overflow-clip rounded-xl">
-                    <Image
-                      src={studio.image}
-                      alt=""
-                      fill
-                      priority={index === 0}
+                    <Photo
+                      id={studio.photo}
+                      // The bottle's cap sits near the top of its photo.
+                      {...(studio.slug === "marketing" && { style: { objectPosition: "50% 35%" } })}
+                      loading={index === 0 ? "eager" : undefined}
                       sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5 px-1.5">

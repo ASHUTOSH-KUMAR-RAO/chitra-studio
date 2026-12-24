@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { photo } from "@/lib/media"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { OptionSelect } from "@/components/studio/option-select"
 import {
@@ -44,7 +45,7 @@ import {
   CINEMA_LIGHTING,
   CINEMA_MOVEMENTS,
   findChoice,
-  genreImage,
+  genrePhoto,
   type Choice,
 } from "@/lib/studios"
 import { uploadFile, type Upload } from "@/lib/upload"
@@ -66,6 +67,12 @@ function DialogBar({ title, description }: { title: string; description: string 
   )
 }
 
+/** A genre's photo, for an image with a size of its own. */
+function shot(id: string) {
+  const { src, position } = photo(genrePhoto(id))
+  return { src, style: { objectPosition: position } }
+}
+
 /** The genre chip, and the dialog it opens: a preview beside the list. */
 function GenrePicker({
   value,
@@ -82,7 +89,7 @@ function GenrePicker({
     <Dialog onOpenChange={() => setPreviewing(null)}>
       <DialogTrigger className={cn(chipClass, "pl-1.25")}>
         <Image
-          src={genreImage(selected.id)}
+          {...shot(selected.id)}
           alt=""
           width={22}
           height={22}
@@ -96,7 +103,7 @@ function GenrePicker({
         <div className="flex gap-2 px-2 pb-2 max-sm:flex-col">
           <div className="flex min-h-48 flex-1 flex-col items-center justify-center gap-4 rounded-xl bg-panel p-4">
             <Image
-              src={genreImage(preview.id)}
+              {...shot(preview.id)}
               alt=""
               width={200}
               height={200}
@@ -119,7 +126,7 @@ function GenrePicker({
                   className="flex h-12 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-sm text-subtle outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-secondary aria-pressed:font-semibold aria-pressed:text-foreground"
                 >
                   <Image
-                    src={genreImage(genre.id)}
+                    {...shot(genre.id)}
                     alt=""
                     width={30}
                     height={30}
@@ -342,29 +349,29 @@ export function CinemaStudio() {
       <div className="flex flex-col items-center gap-3">
         <div aria-hidden="true" className="flex max-w-full items-center justify-center overflow-clip py-2">
           <Image
-            src={genreImage(beside(-1))}
+            {...shot(beside(-1))}
             alt=""
             width={250}
             height={156}
             className="h-20 w-32 shrink-0 -rotate-7 rounded-xl object-cover opacity-75 sm:h-28 sm:w-45"
           />
           <Image
-            src={genreImage(genre)}
+            {...shot(genre)}
             alt=""
             width={310}
             height={194}
-            priority
+            loading="eager"
             className="relative h-24 w-38 shrink-0 rounded-[14px] border-2 border-white/20 object-cover sm:h-34 sm:w-54"
           />
           <Image
-            src={genreImage(beside(1))}
+            {...shot(beside(1))}
             alt=""
             width={250}
             height={156}
             className="h-20 w-32 shrink-0 rotate-7 rounded-xl object-cover opacity-75 sm:h-28 sm:w-45"
           />
         </div>
-        <h1 className="text-center text-2xl/8 font-semibold sm:text-[32px]/10">
+        <h1 className="text-center title-page">
           Set the camera.{" "}
           <span className="text-primary">Shoot the impossible.</span>
         </h1>

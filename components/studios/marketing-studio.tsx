@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { CheckIcon, SparkleIcon } from "lucide-react"
 
+import { Photo } from "@/components/landing/photo"
 import { GenerateButton } from "@/components/studio/generate-button"
 import { OptionSelect } from "@/components/studio/option-select"
 import { UploadSlot } from "@/components/studio/upload-slot"
@@ -26,7 +26,7 @@ import {
   MARKETING_ASPECT_RATIOS,
   MARKETING_FORMATS,
   MARKETING_MAX_PRODUCTS,
-  formatImage,
+  formatPhoto,
 } from "@/lib/studios"
 import type { Upload } from "@/lib/upload"
 
@@ -79,7 +79,7 @@ export function MarketingStudio() {
         <p className="text-[13px]/4 font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           Marketing Studio
         </p>
-        <h1 className="text-center text-2xl/8 font-semibold sm:text-[32px]/10">
+        <h1 className="text-center title-page">
           From product photo to video ad
         </h1>
       </div>
@@ -207,18 +207,13 @@ export function MarketingStudio() {
             <ToggleGroupItem
               key={candidate.id}
               value={candidate.id}
-              className="group/format relative h-auto min-w-0 flex-col items-start justify-end overflow-clip rounded-xl border-2 border-transparent p-3 text-left whitespace-normal aspect-3/4 aria-pressed:border-primary"
+              className="group/format relative h-auto min-w-0 flex-col items-start justify-end overflow-clip rounded-xl border-2 border-transparent p-0 text-left whitespace-normal aspect-3/4 aria-pressed:border-primary"
             >
-              <Image
-                src={formatImage(candidate.id)}
-                alt=""
-                fill
-                priority={index === 0}
+              <Photo
+                id={formatPhoto(candidate.id)}
+                loading={index === 0 ? "eager" : undefined}
                 sizes="(min-width: 1280px) 17vw, (min-width: 640px) 33vw, 50vw"
-                className="object-cover"
               />
-              {/* Darkens the bottom of the artwork so the name stays readable. */}
-              <span className="absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-b from-transparent to-black/90" />
               <span className="absolute top-2.5 right-2.5 hidden size-5.5 items-center justify-center rounded-full bg-primary text-primary-foreground group-aria-pressed/format:flex">
                 <CheckIcon
                   aria-hidden="true"
@@ -226,11 +221,13 @@ export function MarketingStudio() {
                   strokeWidth={3.5}
                 />
               </span>
-              <span className="relative text-base/5 font-semibold text-media-foreground group-aria-pressed/format:text-media-accent">
-                {candidate.name}
-              </span>
-              <span className="relative text-xs/4 font-normal text-media-muted">
-                {candidate.description}
+              <span className="photo-scrim absolute inset-x-0 bottom-0 flex flex-col p-3 pt-10">
+                <span className="text-base/5 font-semibold text-media-foreground group-aria-pressed/format:text-media-accent">
+                  {candidate.name}
+                </span>
+                <span className="text-xs/4 font-normal text-media-muted">
+                  {candidate.description}
+                </span>
               </span>
             </ToggleGroupItem>
           ))}

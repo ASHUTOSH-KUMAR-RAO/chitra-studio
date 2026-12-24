@@ -12,7 +12,7 @@ export default function EditVideoPage() {
       <EditRail />
       <Panel>
         <PanelHeader>
-          <h1 className="text-base/6 font-semibold">History</h1>
+          <h1 className="title-tool">Edit video</h1>
         </PanelHeader>
         <JobFeed kind="video-edit" />
       </Panel>

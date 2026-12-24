@@ -6,7 +6,8 @@ import { CheckIcon, DownloadIcon, PlayIcon, TriangleAlertIcon } from "lucide-rea
 
 import { buttonVariants } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { EXAMPLES, SceneArt } from "@/components/art/scenes"
+import { Photo } from "@/components/landing/photo"
+import { HERO } from "@/lib/media"
 import { Mark } from "@/components/brand/mark"
 import { LensLines } from "@/components/landing/lens-lines"
 import { Loading } from "@/components/loading"
@@ -206,14 +207,16 @@ function ExamplePrompts() {
           </p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-3">
-          {EXAMPLES.map((example, index) => (
+          {HERO.map((example) => (
             <li key={example.id}>
               <button
                 type="button"
                 onClick={() => choose(example.prompt)}
                 className="group flex w-full flex-col overflow-clip rounded-xl bg-media text-left text-media-foreground"
               >
-                <SceneArt index={index} className="aspect-4/3 w-full" />
+                <span className="relative block aspect-4/3 w-full">
+                  <Photo id={`show-${example.id}`} sizes="(min-width: 640px) 25vw, 100vw" />
+                </span>
                 <span className="px-3 py-2.5 text-[13px]/4 font-semibold group-hover:text-media-accent">
                   {example.prompt}
                 </span>
