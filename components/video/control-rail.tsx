@@ -27,15 +27,10 @@ import {
 import type { VideoSettings } from "@/lib/generation"
 import type { Upload } from "@/lib/upload"
 import { setVideoPrompt, useSelectedPreset, useVideoPrompt } from "@/lib/video-draft"
-import { cn } from "@/lib/utils"
+import { cn, keepIfOffered } from "@/lib/utils"
 
 const promptToggleClass =
   "rounded-md bg-secondary text-xs font-semibold text-foreground aria-pressed:bg-secondary"
-
-/** Keeps a setting when the new model offers it, else takes the model's first. */
-function keep<T>(options: readonly T[], current: T) {
-  return options.includes(current) ? current : options[0]
-}
 
 /** The generation controls shared by every Create Video screen. */
 export function ControlRail() {
@@ -57,9 +52,9 @@ export function ControlRail() {
   function changeModel(id: string) {
     const next = VIDEO_MODELS.find((candidate) => candidate.id === id)!
     setModelId(id)
-    setDuration(keep(next.durations, duration))
-    setAspectRatio(keep(next.aspectRatios, aspectRatio))
-    setResolution(keep(next.resolutions, resolution))
+    setDuration(keepIfOffered(next.durations, duration))
+    setAspectRatio(keepIfOffered(next.aspectRatios, aspectRatio))
+    setResolution(keepIfOffered(next.resolutions, resolution))
     if (next.frames !== "start-and-end") setEndFrame(null)
   }
 
