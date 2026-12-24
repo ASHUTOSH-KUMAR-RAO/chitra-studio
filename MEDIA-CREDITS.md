@@ -12,7 +12,7 @@ Photos are in `public/media/`, resized and converted to WebP. The dolly zoom pho
 | Hero lens: city | Jack Cohen | [page](https://unsplash.com/photos/lighted-concrete-building-during-daytime-FGjR4IGwP7U) | Unsplash License |
 | Hero lens: forest | Brendan Beale | [page](https://unsplash.com/photos/green-trees-under-white-clouds-YJsw2TfZ_F4) | Unsplash License |
 | Showcase: lighthouse | 珂 许 | [page](https://unsplash.com/photos/flock-of-flying-birds-and-lighthouse-_JdB2UenEbA) | Unsplash License |
-| Showcase: city | Andre Benz | [page](https://unsplash.com/photos/person-in-grey-raincoat-and-orange-car-crossing-the-intersection-lQTf_EUo6Fk) | Unsplash License |
+| Showcase: city | Todd Diemer | [page](https://unsplash.com/photos/person-walking-on-street-while-holding-black-umbrella-near-cars-on-road-at-nighttime-uFomxGheuGk) | Unsplash License |
 | Showcase: forest | Matthew | [page](https://unsplash.com/photos/a-body-of-water-with-trees-and-the-sun-in-the-background-voBSJOTN7Z4) | Unsplash License |
 | What you can make: video | Renan Brun | [page](https://unsplash.com/photos/black-and-gray-dslr-camera-on-tripod-kG52KwOxQeo) | Unsplash License |
 | What you can make: image | Dan Cook | [page](https://unsplash.com/photos/black-white-and-red-abstract-painting-KtQSnF8GNcc) | Unsplash License |
