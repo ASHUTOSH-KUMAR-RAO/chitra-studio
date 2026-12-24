@@ -1,13 +1,12 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
 
 import { Link } from "@/components/landing/link"
-import { Photo, StockNote } from "@/components/landing/photo"
-import { clipUrl, type PhotoId } from "@/lib/media"
+import { StockNote } from "@/components/landing/photo"
+import { PresetPhoto } from "@/components/preset-photo"
+import { clipUrl } from "@/lib/media"
 import { presets, type Preset } from "@/lib/presets"
-import { cn } from "@/lib/utils"
 import { selectPreset } from "@/lib/video-draft"
 
 const SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
@@ -53,22 +52,7 @@ function Card({ preset }: { preset: Preset }) {
         data-playing={playing || undefined}
         className="move relative block aspect-4/3 cursor-pointer overflow-hidden rounded-xl bg-media"
       >
-        {preset.slug === "dolly-zoom" ? (
-          <>
-            {(["background", "subject"] as const).map((layer) => (
-              <Image
-                key={layer}
-                src={`/media/move-dolly-zoom-${layer}.webp`}
-                alt=""
-                fill
-                sizes={SIZES}
-                className={cn("object-cover", layer === "background" && "move-far")}
-              />
-            ))}
-          </>
-        ) : (
-          <Photo id={`move-${preset.slug}` as PhotoId} sizes={SIZES} className="move-photo" />
-        )}
+        <PresetPhoto slug={preset.slug} sizes={SIZES} />
         {playing && clip && !missing && (
           <video
             src={clip}
