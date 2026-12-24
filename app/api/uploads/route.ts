@@ -6,16 +6,17 @@ import {
   putObject,
   uploadPrefix,
 } from "@/lib/storage"
+import { MAX_CLIP_BYTES, MAX_IMAGE_BYTES } from "@/lib/upload-limits"
 
 const MB = 1024 * 1024
 
 /** What a user may upload as a reference, and how large it may be. */
 const LIMITS: Record<string, number> = {
-  "image/jpeg": 20 * MB,
-  "image/png": 20 * MB,
-  "image/webp": 20 * MB,
-  "video/mp4": 100 * MB,
-  "video/quicktime": 100 * MB,
+  "image/jpeg": MAX_IMAGE_BYTES,
+  "image/png": MAX_IMAGE_BYTES,
+  "image/webp": MAX_IMAGE_BYTES,
+  "video/mp4": MAX_CLIP_BYTES,
+  "video/quicktime": MAX_CLIP_BYTES,
 }
 
 /**

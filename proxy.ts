@@ -1,17 +1,16 @@
 import type { NextRequest } from "next/server"
 
 import { getAuth } from "@/lib/auth"
+import { MAX_UPLOAD_BODY_BYTES } from "@/lib/upload-limits"
 
 const MB = 1024 * 1024
 
 /**
  * The largest request body each route takes. Bodies are buffered in memory
  * before a route handler sees them, so the size is settled here, from the
- * declared length, before any of it is read. Keep the upload limit in step
- * with `proxyClientMaxBodySize` in next.config.ts.
+ * declared length, before any of it is read.
  */
 const BODY_LIMIT = 1 * MB
-const UPLOAD_BODY_LIMIT = 101 * MB
 
 export default async function proxy(request: NextRequest) {
   // A body with no declared length could be any size.
@@ -24,7 +23,7 @@ export default async function proxy(request: NextRequest) {
 
   const upload = request.nextUrl.pathname === "/api/uploads"
   const length = Number(request.headers.get("content-length") ?? 0)
-  if (!(length <= (upload ? UPLOAD_BODY_LIMIT : BODY_LIMIT))) {
+  if (!(length <= (upload ? MAX_UPLOAD_BODY_BYTES : BODY_LIMIT))) {
     return Response.json(
       { error: "Request body too large.", code: "body_too_large" },
       { status: 413 }
