@@ -14,6 +14,7 @@ import { dispatch, listJobs, saveRunId, toJob } from "@/lib/generations"
 import { reportError } from "@/lib/monitoring/server"
 import { readJson, requireUser, requireUserForChange } from "@/lib/server/session"
 import { UPLOADS_ROOT, uploadPrefix } from "@/lib/storage"
+import { apiError } from "@/lib/server/api-error"
 
 function namesForeignUpload(body: unknown, ownPrefix: string) {
   if (typeof body !== "object" || body === null) return false
@@ -35,10 +36,7 @@ export async function GET(request: Request) {
 
   const kind = new URL(request.url).searchParams.get("kind")
   if (!GENERATION_KINDS.includes(kind as GenerationKind)) {
-    return Response.json(
-      { error: "Unknown kind.", code: "invalid_kind" },
-      { status: 400 }
-    )
+    return apiError(400, "invalid_kind", "Unknown kind.")
   }
 
   return Response.json({
@@ -58,18 +56,12 @@ export async function POST(request: Request) {
   const body = await readJson(request)
   // Another user's upload is reported as not found.
   if (namesForeignUpload(body, uploadPrefix(userId))) {
-    return Response.json(
-      { error: "File not found.", code: "not_found" },
-      { status: 404 }
-    )
+    return apiError(404, "not_found", "File not found.")
   }
 
   const settings = parseGenerationSettings(body, uploadPrefix(userId))
   if (!settings) {
-    return Response.json(
-      { error: "Invalid settings.", code: "invalid_settings" },
-      { status: 400 }
-    )
+    return apiError(400, "invalid_settings", "Invalid settings.")
   }
 
   // No job could open its key, so none is recorded.
@@ -77,19 +69,13 @@ export async function POST(request: Request) {
     currentKeyVersion()
   } catch {
     console.error("Cannot start generations: BYOK_MASTER_KEYS is missing or invalid.")
-    return Response.json(
-      { error: KEY_ERRORS.not_configured, code: "not_configured" },
-      { status: 503 }
-    )
+    return apiError(503, "not_configured", KEY_ERRORS.not_configured)
   }
 
   // The job is tied to the key saved now, and runs on no other.
   const key = await keyStatus(userId)
   if (!key) {
-    return Response.json(
-      { error: "Add your API key in Settings first.", code: "no_api_key" },
-      { status: 409 }
-    )
+    return apiError(409, "no_api_key", "Add your API key in Settings first.")
   }
 
   const db = getDb()
@@ -102,10 +88,7 @@ export async function POST(request: Request) {
       .returning()
   } catch (error) {
     await reportError("Failed to record generation", error, "api")
-    return Response.json(
-      { error: "Could not start the generation.", code: "create_failed" },
-      { status: 500 }
-    )
+    return apiError(500, "create_failed", "Could not start the generation.")
   }
 
   let runId
@@ -119,10 +102,7 @@ export async function POST(request: Request) {
       .delete(schema.generations)
       .where(eq(schema.generations.id, created.id))
       .catch((error) => reportError("Failed to undo generation", error, "api"))
-    return Response.json(
-      { error: "Could not start the generation.", code: "dispatch_failed" },
-      { status: 502 }
-    )
+    return apiError(502, "dispatch_failed", "Could not start the generation.")
   }
 
   // The run exists from here on, so the generation stays recorded

@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server"
 
 import { getAuth } from "@/lib/auth"
 import { MAX_UPLOAD_BODY_BYTES } from "@/lib/upload-limits"
+import { apiError } from "@/lib/server/api-error"
 
 const MB = 1024 * 1024
 
@@ -15,27 +16,18 @@ const BODY_LIMIT = 1 * MB
 export default async function proxy(request: NextRequest) {
   // A body with no declared length could be any size.
   if (request.headers.has("transfer-encoding")) {
-    return Response.json(
-      { error: "Length required.", code: "length_required" },
-      { status: 411 }
-    )
+    return apiError(411, "length_required", "Length required.")
   }
 
   const upload = request.nextUrl.pathname === "/api/uploads"
   const length = Number(request.headers.get("content-length") ?? 0)
   if (!(length <= (upload ? MAX_UPLOAD_BODY_BYTES : BODY_LIMIT))) {
-    return Response.json(
-      { error: "Request body too large.", code: "body_too_large" },
-      { status: 413 }
-    )
+    return apiError(413, "body_too_large", "Request body too large.")
   }
 
   // Only a signed-in user gets to send the large one.
   if (upload && !(await getAuth().api.getSession({ headers: request.headers }))) {
-    return Response.json(
-      { error: "Sign in first.", code: "unauthorized" },
-      { status: 401 }
-    )
+    return apiError(401, "unauthorized", "Sign in first.")
   }
 }
 

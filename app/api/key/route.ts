@@ -10,6 +10,7 @@ import { currentKeyVersion } from "@/lib/byok/crypto"
 import { countRunning } from "@/lib/generations"
 import { reportError } from "@/lib/monitoring/server"
 import { readJson, requireUser } from "@/lib/server/session"
+import { apiError } from "@/lib/server/api-error"
 
 /** Any printable string without spaces: the format of a key may change. */
 const KEY_FORMAT = /^[\x21-\x7e]{20,200}$/
@@ -24,16 +25,10 @@ async function status(userId: string, extra?: object) {
 
 async function failure(error: unknown) {
   if (error instanceof KeyError) {
-    return Response.json(
-      { error: error.message, code: error.code },
-      { status: error.code === "not_configured" ? 503 : 422 }
-    )
+    return apiError(error.code === "not_configured" ? 503 : 422, error.code, error.message)
   }
   await reportError("An API key request failed", error, "api")
-  return Response.json(
-    { error: "Could not check the key with AI Gateway. Try again.", code: "check_failed" },
-    { status: 502 }
-  )
+  return apiError(502, "check_failed", "Could not check the key with AI Gateway. Try again.")
 }
 
 /** Running jobs stop when their key goes, so that has to be confirmed. */
@@ -61,10 +56,7 @@ export async function PUT(request: Request) {
   const body = (await readJson(request)) as { apiKey?: unknown; confirm?: unknown } | null
   const apiKey = typeof body?.apiKey === "string" ? body.apiKey.trim() : ""
   if (!KEY_FORMAT.test(apiKey)) {
-    return Response.json(
-      { error: "Paste the whole key, with no spaces.", code: "invalid_format" },
-      { status: 400 }
-    )
+    return apiError(400, "invalid_format", "Paste the whole key, with no spaces.")
   }
 
   try {

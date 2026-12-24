@@ -7,6 +7,7 @@ import {
   uploadPrefix,
 } from "@/lib/storage"
 import { MAX_CLIP_BYTES, MAX_IMAGE_BYTES } from "@/lib/upload-limits"
+import { apiError } from "@/lib/server/api-error"
 
 const MB = 1024 * 1024
 
@@ -37,27 +38,15 @@ export async function POST(request: Request) {
   const file = form?.get("file")
 
   if (!(file instanceof File)) {
-    return Response.json({ error: "Attach a file.", code: "missing_file" }, { status: 400 })
+    return apiError(400, "missing_file", "Attach a file.")
   }
 
   const limit = LIMITS[file.type]
   if (!limit) {
-    return Response.json(
-      {
-        error: "Use a JPEG, PNG or WebP image, or an MP4 or MOV clip.",
-        code: "unsupported_type",
-      },
-      { status: 415 }
-    )
+    return apiError(415, "unsupported_type", "Use a JPEG, PNG or WebP image, or an MP4 or MOV clip.")
   }
   if (file.size > limit) {
-    return Response.json(
-      {
-        error: `That file is over the ${limit / MB} MB limit.`,
-        code: "file_too_large",
-      },
-      { status: 413 }
-    )
+    return apiError(413, "file_too_large", `That file is over the ${limit / MB} MB limit.`)
   }
 
   const prefix = uploadPrefix(user.userId)
