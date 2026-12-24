@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    services:
+      # The tests only accept chitra_test on 127.0.0.1:5440 (tests/database-guard.ts).
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: chitra
+          POSTGRES_PASSWORD: chitra_local_only
+          POSTGRES_DB: chitra_test
+        ports:
+          - 5440:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U chitra -d chitra_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 2, so a pull request's merge commit can be compared with its base.
+          fetch-depth: 2
+          persist-credentials: false
+
+      # Every later step is skipped when a pull request changes only Markdown.
+      # The job still runs, so the required "ci" check always reports.
+      - name: Find what changed
+        id: changes
+        run: |
+          code=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            files=$(git diff --no-renames --name-only HEAD^1 HEAD)
+            if [[ -n "$files" ]] && ! grep -qv '\.md$' <<<"$files"; then
+              code=false
+              echo "Only Markdown files changed: skipping the checks."
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        if: steps.changes.outputs.code == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Cache the npm store
+        if: steps.changes.outputs.code == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-node22-
+
+      - name: Cache the Next.js build
+        if: steps.changes.outputs.code == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**', 'src/**', 'public/**', '*.ts', '*.mjs', 'tsconfig.json') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            next-${{ runner.os }}-
+
+      - name: Install
+        if: steps.changes.outputs.code == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Apply migrations
+        if: steps.changes.outputs.code == 'true'
+        env:
+          DATABASE_URL: postgresql://chitra:chitra_local_only@127.0.0.1:5440/chitra_test
+        run: npm run db:migrate
+
+      # Run together. The first failure stops the others.
+      - name: Lint, type check and test
+        if: steps.changes.outputs.code == 'true'
+        run: |
+          declare -A running
+          for check in lint typecheck test; do
+            # Its own process group, so a failure can stop everything it started.
+            setsid bash -c 'npm run "$1"; code=$?; echo "$1 took ${SECONDS}s"; exit $code' _ "$check" \
+              >"$RUNNER_TEMP/$check.log" 2>&1 &
+            running[$!]=$check
+          done
+
+          while ((${#running[@]})); do
+            code=0
+            wait -n -p pid "${!running[@]}" || code=$?
+            check=${running[$pid]}
+            unset "running[$pid]"
+
+            if ((code == 0)); then
+              echo "::group::$check passed"
+              cat "$RUNNER_TEMP/$check.log"
+              echo "::endgroup::"
+              continue
+            fi
+
+            for other in "${!running[@]}"; do
+              kill -- "-$other" 2>/dev/null || true
+              echo "::group::${running[$other]} (stopped, unfinished)"
+              cat "$RUNNER_TEMP/${running[$other]}.log"
+              echo "::endgroup::"
+            done
+            # Printed last and ungrouped, so it is the first thing you see.
+            echo "::error::$check failed"
+            cat "$RUNNER_TEMP/$check.log"
+            exit "$code"
+          done
+
+      # After the type check: both write to .next.
+      - name: Build
+        if: steps.changes.outputs.code == 'true'
+        run: npm run build

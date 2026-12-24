@@ -6,6 +6,8 @@
 
 A free, open-source, self-hostable app for AI video, image and voice generation.
 
+[![CI](https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio/actions/workflows/ci.yml)
+
 </div>
 
 > **Status:** in active development. Not ready for production. Sign-in and data access have automated tests. Generation has not yet been tested end to end with real provider keys in this version.
@@ -135,6 +137,7 @@ npx trigger.dev@4.9.3 dev --env-file .env.local
 | `AI_GATEWAY_API_KEY` | For generation | Vercel AI Gateway key |
 | `NEXT_PUBLIC_POSTHOG_KEY` | No | PostHog project key. Empty means nothing is sent |
 | `NEXT_PUBLIC_POSTHOG_HOST` | No | PostHog address |
+| `NEXT_PUBLIC_MEDIA_BASE_URL` | No | Base address of the landing page's video clips, such as a public bucket URL. Empty serves them from `media-local/`. Set it before you build |
 
 For Google sign-in, add the redirect URI `http://localhost:3000/api/auth/callback/google` to your [Google OAuth client](https://console.cloud.google.com/apis/credentials).
 
@@ -187,17 +190,17 @@ The web app and the worker are deployed separately.
 
 These are planned. They do not work yet.
 
-1. UI redesign.
+1. UI redesign. The landing page and video screens are done. The other app screens are in progress.
 2. User API keys, so each user pays for their own generations.
 3. Security work and launch.
 
 ## Contributing
 
-Open an issue before a large change. Run the tests and other checks before a pull request. Show the SQL for any new database migration. Never commit `.env.local` or real keys.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Open an issue before a large change. Run the tests and other checks before a pull request. Show the SQL for any new database migration. Never commit `.env.local` or real keys.
 
 ## Security
 
-Do not report security problems in a public issue. Use **Report a vulnerability** on the repository's [Security tab](https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio/security).
+See [SECURITY.md](SECURITY.md). Do not report security problems in a public issue. Use **Report a vulnerability** on the repository's [Security tab](https://github.com/ASHUTOSH-KUMAR-RAO/chitra-studio/security).
 
 ## Licence
 
