@@ -57,7 +57,7 @@ async function writeShot(
         "You are a cinematographer writing the prompt for a text-to-video model. You are given a scene and the rig chosen for it. Write one shot description of at most 110 words that stages the scene with exactly that rig: name the camera format, lens, focal length, aperture, camera movement and lighting that were chosen, and let the genre set pacing and mood. Decide yourself whatever was not chosen. Keep every detail of the scene. Reply with the shot description only.",
       prompt: `Scene: ${settings.prompt}\n\nRig:\n${directions.map((line) => `- ${line}`).join("\n")}`,
     },
-    { fallback: fallback, warning: "Writing the shot failed, using the scene as written" }
+    { fallback, warning: "Writing the shot failed, using the scene as written" }
   )
 }
 
