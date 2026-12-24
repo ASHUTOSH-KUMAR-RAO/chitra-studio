@@ -46,7 +46,7 @@ export const lipsyncVideoTask = task({
 
     reportStep("Generating the performance")
     const portrait = await referenceUrl(settings.portrait)
-    const video = await generateVideo({
+    const video = await generateVideo(row, {
       model: model.id,
       prompt: { image: portrait, text: direction(settings) },
       duration: settings.duration,

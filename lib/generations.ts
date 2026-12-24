@@ -114,7 +114,7 @@ async function reconcile(row: GenerationRow): Promise<GenerationRow> {
         ? "The generation waited too long to start. Try again."
         : run.status === "CANCELED"
           ? "The generation was cancelled."
-          : (run.error?.message ?? "The generation did not finish.")
+          : "The generation did not finish."
     )
     if (settled) return settled
 
@@ -146,6 +146,22 @@ export async function listJobs(userId: string, kind: GenerationKind) {
 
   const reconciled = await Promise.all(rows.map(reconcile))
   return Promise.all(reconciled.map(toJob))
+}
+
+/** How many of a user's generations are still waiting or running. */
+export async function countRunning(userId: string) {
+  const pending = await getDb()
+    .select()
+    .from(schema.generations)
+    .where(
+      and(
+        eq(schema.generations.userId, userId),
+        eq(schema.generations.status, "pending")
+      )
+    )
+  // A run that ended without saying so is settled first, not counted.
+  const rows = await Promise.all(pending.map(reconcile))
+  return rows.filter((row) => row.status === "pending").length
 }
 
 /** Removes stored files, logging rather than failing on one that will not go. */

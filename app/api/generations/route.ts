@@ -1,5 +1,8 @@
 import { eq } from "drizzle-orm"
 
+import { currentKeyVersion } from "@/lib/byok/crypto"
+import { KEY_ERRORS } from "@/lib/byok/errors"
+import { keyStatus } from "@/lib/byok/store"
 import { getDb, schema } from "@/lib/db"
 import {
   GENERATION_KINDS,
@@ -8,7 +11,7 @@ import {
 } from "@/lib/generation"
 import { dispatch, listJobs, saveRunId, toJob } from "@/lib/generations"
 import { reportError } from "@/lib/monitoring/server"
-import { requireUser } from "@/lib/server/session"
+import { readJson, requireUser, requireUserForChange } from "@/lib/server/session"
 import { UPLOADS_ROOT, uploadPrefix } from "@/lib/storage"
 
 /** The request fields that name an uploaded file. */
@@ -57,11 +60,11 @@ export async function GET(request: Request) {
  * straight away with the job to follow.
  */
 export async function POST(request: Request) {
-  const user = await requireUser(request)
+  const user = await requireUserForChange(request)
   if (user.error) return user.error
   const { userId } = user
 
-  const body: unknown = await request.json().catch(() => null)
+  const body = await readJson(request)
   // Another user's upload is reported as not found.
   if (namesForeignUpload(body, uploadPrefix(userId))) {
     return Response.json(
@@ -78,13 +81,33 @@ export async function POST(request: Request) {
     )
   }
 
+  // No job could open its key, so none is recorded.
+  try {
+    currentKeyVersion()
+  } catch {
+    console.error("Cannot start generations: BYOK_MASTER_KEYS is missing or invalid.")
+    return Response.json(
+      { error: KEY_ERRORS.not_configured, code: "not_configured" },
+      { status: 503 }
+    )
+  }
+
+  // The job is tied to the key saved now, and runs on no other.
+  const key = await keyStatus(userId)
+  if (!key) {
+    return Response.json(
+      { error: "Add your API key in Settings first.", code: "no_api_key" },
+      { status: 409 }
+    )
+  }
+
   const db = getDb()
 
   let created
   try {
     ;[created] = await db
       .insert(schema.generations)
-      .values({ userId, kind: settings.kind, settings })
+      .values({ userId, kind: settings.kind, settings, keyId: key.keyId })
       .returning()
   } catch (error) {
     await reportError("Failed to record generation", error, "api")

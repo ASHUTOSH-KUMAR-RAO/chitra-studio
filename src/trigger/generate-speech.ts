@@ -1,6 +1,7 @@
 import { generateSpeech } from "ai"
 import { AbortTaskRunError, task } from "@trigger.dev/sdk"
 
+import { withGateway } from "@/lib/byok/gateway"
 import {
   completeGeneration,
   loadGeneration,
@@ -23,11 +24,13 @@ export const generateSpeechTask = task({
     }
 
     reportStep("Recording your voiceover")
-    const { audio } = await generateSpeech({
-      model: settings.model,
-      text: settings.prompt,
-      voice: settings.voice,
-    })
+    const { audio } = await withGateway(row, (gateway) =>
+      generateSpeech({
+        model: gateway.speechModel(settings.model),
+        text: settings.prompt,
+        voice: settings.voice,
+      })
+    )
 
     reportStep("Saving")
     return completeGeneration(row, [

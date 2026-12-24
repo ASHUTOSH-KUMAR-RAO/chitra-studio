@@ -1,6 +1,8 @@
 import { generateText } from "ai"
 import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
+import { KeyError } from "@/lib/byok/errors"
+import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
 import { DIRECTOR_MODEL, RESOLUTIONS, getVideoModel } from "@/lib/catalog"
 import { getPreset } from "@/lib/presets"
 import {
@@ -17,16 +19,19 @@ import {
  * Rewrites a short idea into a fuller shot description. The generation is
  * already started, so if this fails the member's own prompt is used.
  */
-async function enhance(prompt: string) {
+async function enhance(owner: KeyOwner, prompt: string) {
   try {
-    const { text } = await generateText({
-      model: DIRECTOR_MODEL,
-      instructions:
-        "You write prompts for a text-to-video model. Rewrite the user's idea as one vivid paragraph of at most 90 words: subject, action, setting, light, lens and mood. Keep every detail the user gave. Do not add camera movement. Reply with the prompt only.",
-      prompt,
-    })
+    const { text } = await withGateway(owner, (gateway) =>
+      generateText({
+        model: gateway.languageModel(DIRECTOR_MODEL),
+        instructions:
+          "You write prompts for a text-to-video model. Rewrite the user's idea as one vivid paragraph of at most 90 words: subject, action, setting, light, lens and mood. Keep every detail the user gave. Do not add camera movement. Reply with the prompt only.",
+        prompt,
+      })
+    )
     return text.trim() || prompt
   } catch (error) {
+    if (error instanceof KeyError) throw error
     logger.warn("Enhancing the prompt failed, using it as written", { error })
     return prompt
   }
@@ -55,7 +60,7 @@ export const generateVideoTask = task({
     let text = settings.prompt
     if (settings.enhance) {
       reportStep("Enhancing your prompt")
-      text = await enhance(text)
+      text = await enhance(row, text)
     }
     if (direction) text = `${text}\n\n${direction}`
 
@@ -65,7 +70,7 @@ export const generateVideoTask = task({
       settings.endFrame && referenceUrl(settings.endFrame),
     ])
 
-    const video = await generateVideo({
+    const video = await generateVideo(row, {
       model: model.id,
       duration: settings.duration,
       resolution: RESOLUTIONS[settings.resolution],

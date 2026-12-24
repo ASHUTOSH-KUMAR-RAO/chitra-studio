@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm"
 import { getDb, schema } from "@/lib/db"
 import { deleteOutputs } from "@/lib/generations"
 import { reportError } from "@/lib/monitoring/server"
-import { requireUser } from "@/lib/server/session"
+import { requireUserForChange } from "@/lib/server/session"
 
 /**
  * Removes one of the user's generations and its stored files. A
@@ -16,7 +16,7 @@ export async function DELETE(
   request: Request,
   { params }: RouteContext<"/api/generations/[id]">
 ) {
-  const user = await requireUser(request)
+  const user = await requireUserForChange(request)
   if (user.error) return user.error
 
   const { id } = await params

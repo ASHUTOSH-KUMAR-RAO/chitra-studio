@@ -13,6 +13,9 @@ process.env.DATABASE_URL = url
 process.env.BETTER_AUTH_SECRET = randomBytes(32).toString("base64")
 process.env.BETTER_AUTH_URL = "http://localhost:3000"
 process.env.ALLOW_SIGNUP = "true"
+process.env.BYOK_MASTER_KEYS = `1:${randomBytes(32).toString("base64")}`
+delete process.env.AI_GATEWAY_API_KEY
+delete process.env.VERCEL_OIDC_TOKEN
 delete process.env.GOOGLE_CLIENT_ID
 delete process.env.NEXT_PUBLIC_POSTHOG_KEY
 delete process.env.GOOGLE_CLIENT_SECRET

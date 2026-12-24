@@ -31,7 +31,7 @@ export function Why() {
           </tbody>
         </table>
         <p className="text-sm/6 text-muted-foreground">
-          AI generation is not free in either case. With Chitra Studio your provider bills you for what you generate.
+          AI generation is not free in either case. With Chitra Studio you use your own key, and Vercel bills you for what you generate.
         </p>
       </div>
     </section>

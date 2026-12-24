@@ -1,7 +1,28 @@
+import { PgPreparedQuery } from "drizzle-orm/pg-core"
 import { drizzle } from "drizzle-orm/postgres-js"
 import postgres from "postgres"
 
 import * as schema from "@/lib/db/schema"
+
+type RunQuery = (
+  sql: string,
+  params: unknown[],
+  query: () => Promise<unknown>
+) => Promise<unknown>
+
+// Drizzle puts a failed query's parameter values in the error message, and
+// Postgres's own error can quote them. Every query passes through here, so they
+// are dropped once, before any log, Trigger.dev run or response can see them.
+const prepared = PgPreparedQuery.prototype as unknown as { queryWithCache: RunQuery }
+const runQuery = prepared.queryWithCache
+prepared.queryWithCache = async function (sql, params, query) {
+  try {
+    return await runQuery.call(this, sql, params, query)
+  } catch (error) {
+    const { code } = (error as { cause?: { code?: string } }).cause ?? {}
+    throw new Error(`Database query failed (${code ?? "no code"}): ${sql}`)
+  }
+}
 
 function connect() {
   const url = process.env.DATABASE_URL

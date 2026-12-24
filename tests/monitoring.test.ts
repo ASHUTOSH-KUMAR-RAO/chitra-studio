@@ -20,7 +20,14 @@ function leaky() {
   const error = new Error(`${values}\n    at ${SECRETS.prompt} (x.ts:1:1)`, {
     cause: new Error(values),
   })
-  return Object.assign(error, { requestBody: SECRETS, url: SECRETS.signedUrl })
+  // The shapes a provider error can carry a key in.
+  return Object.assign(error, {
+    requestBody: SECRETS,
+    url: SECRETS.signedUrl,
+    requestHeaders: { authorization: `Bearer ${SECRETS.apiKey}` },
+    responseBody: `rejected ${SECRETS.apiKey}`,
+    apiKey: SECRETS.apiKey,
+  })
 }
 
 function expectClean(sent: string) {

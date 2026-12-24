@@ -1,6 +1,8 @@
 import { generateText } from "ai"
 import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
+import { KeyError } from "@/lib/byok/errors"
+import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
 import { DIRECTOR_MODEL, MARKETING_MODEL, RESOLUTIONS } from "@/lib/catalog"
 import type { MarketingSettings } from "@/lib/generation"
 import { MARKETING_STEPS, getAdFormat, type AdFormat } from "@/lib/studios"
@@ -25,13 +27,14 @@ function fallbackDirection(settings: MarketingSettings, format: AdFormat) {
  * it must look instead of guessing from the images alone.
  */
 async function writeAd(
+  owner: KeyOwner,
   settings: MarketingSettings,
   format: AdFormat,
   productUrls: string[]
 ) {
   try {
-    const { text } = await generateText({
-      model: DIRECTOR_MODEL,
+    const { text } = await withGateway(owner, (gateway) => generateText({
+      model: gateway.languageModel(DIRECTOR_MODEL),
       instructions: `You direct a video model that makes ${settings.duration}-second product ads in ${settings.aspectRatio}. You are given photos of the product, the ad format and an optional brief. ${format.direction} Write one instruction of at most 120 words for the video model. Say what the product is and describe its shape, colours and label so it stays exactly as photographed (refer to the photos as "the reference image(s)"). Then describe the ad beat by beat, with sound, for this format. Do not invent claims, prices or on-screen text. Reply with the instruction only.`,
       messages: [
         {
@@ -50,9 +53,10 @@ async function writeAd(
           ],
         },
       ],
-    })
+    }))
     return text.trim() || fallbackDirection(settings, format)
   } catch (error) {
+    if (error instanceof KeyError) throw error
     logger.warn("Writing the ad failed, using the template", { error })
     return fallbackDirection(settings, format)
   }
@@ -79,11 +83,11 @@ export const marketingAdTask = task({
 
     reportStep(MARKETING_STEPS[0])
     const productUrls = await Promise.all(settings.products.map(referenceUrl))
-    const direction = await writeAd(settings, format, productUrls)
+    const direction = await writeAd(row, settings, format, productUrls)
     logger.info("Ad written", { direction })
 
     reportStep(MARKETING_STEPS[1])
-    const video = await generateVideo({
+    const video = await generateVideo(row, {
       model: MARKETING_MODEL.id,
       prompt: direction,
       inputReferences: productUrls,

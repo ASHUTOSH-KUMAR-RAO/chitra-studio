@@ -5,6 +5,8 @@ import {
 import { AbortTaskRunError, logger, metadata, wait } from "@trigger.dev/sdk"
 import { eq } from "drizzle-orm"
 
+import { KeyError, SafeError } from "@/lib/byok/errors"
+import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
 import { getDb, schema } from "@/lib/db"
 import type { GenerationRow, StoredOutput } from "@/lib/db/schema"
 import { failGeneration } from "@/lib/generations"
@@ -44,7 +46,7 @@ export function referenceUrl(key: string) {
   return signUrl(key, { expiresIn: REFERENCE_LINK_TTL })
 }
 
-/** Shared `onFailure`: record the error. */
+/** Shared `onFailure`: record the error, if its message is one of ours. */
 export async function settleFailure({
   payload,
   error,
@@ -54,7 +56,9 @@ export async function settleFailure({
 }) {
   await failGeneration(
     payload.generationId,
-    error instanceof Error ? error.message : "The generation failed."
+    error instanceof SafeError || error instanceof AbortTaskRunError
+      ? error.message
+      : "The generation failed."
   )
 }
 
@@ -127,7 +131,7 @@ async function readVideo(video: ProviderVideo): Promise<GeneratedFile> {
 
   const response = await fetch(video.url)
   if (!response.ok) {
-    throw new Error(`Downloading the video failed with ${response.status}.`)
+    throw new SafeError(`Downloading the video failed with ${response.status}.`)
   }
   return {
     body: new Uint8Array(await response.arrayBuffer()),
@@ -136,14 +140,18 @@ async function readVideo(video: ProviderVideo): Promise<GeneratedFile> {
 }
 
 /**
- * Generates one video on AI Gateway: starts the job, then checks on it until
- * the provider reports a result. The run is suspended between checks.
+ * Generates one video on AI Gateway with the owner's key: starts the job, then
+ * checks on it until the provider reports a result. The run is suspended
+ * between checks, and the key is loaded again for each, never held across one.
  */
 export async function generateVideo(
-  request: Parameters<typeof startVideo>[0] & { model: string }
+  owner: KeyOwner,
+  { model, ...request }: Parameters<typeof startVideo>[0] & { model: string }
 ): Promise<GeneratedFile> {
-  const { operation } = await startVideo(request)
-  logger.info("Video generation started", { operation })
+  const { operation } = await withGateway(owner, (gateway) =>
+    startVideo({ ...request, model: gateway.videoModel(model) })
+  )
+  logger.info("Video generation started")
 
   const deadline = Date.now() + VIDEO_TIMEOUT_MS
 
@@ -152,9 +160,17 @@ export async function generateVideo(
 
     let result: Awaited<ReturnType<typeof getVideoStatus>>
     try {
-      result = await getVideoStatus(request.model, { operation })
+      result = await withGateway(owner, async (gateway, clean) => {
+        const status = await getVideoStatus(gateway.videoModel(model), { operation })
+        return status.status === "error"
+          ? { ...status, error: clean(status.error) }
+          : status
+      })
     } catch (error) {
-      // A failed check is retried on the next tick rather than failing the run.
+      // A removed, replaced or rejected key will not come right by waiting. A
+      // video already started is not given up for lack of credit, though.
+      if (error instanceof KeyError && error.code !== "no_credit") throw error
+      // Any other failed check is retried on the next tick.
       logger.warn("Video status check failed", { error })
       continue
     }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
-import { ApiKeySection, ProfileSection, ThemeSection } from "@/components/settings/sections"
+import { ApiKeySection } from "@/components/settings/api-key-section"
+import { ProfileSection, ThemeSection } from "@/components/settings/sections"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
 export const metadata: Metadata = { title: "Settings" }

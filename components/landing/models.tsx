@@ -29,7 +29,7 @@ export function Models() {
           Models
         </h2>
         <p className="max-w-[60ch] text-muted-foreground">
-          Estimates at provider list prices, through Vercel AI Gateway. The estimate is not a bill.
+          Estimates at provider list prices, through Vercel AI Gateway on your own key. The estimate is not a bill.
         </p>
       </div>
 

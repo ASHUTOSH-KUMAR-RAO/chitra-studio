@@ -1,6 +1,7 @@
 import { generateImage } from "ai"
 import { AbortTaskRunError, task } from "@trigger.dev/sdk"
 
+import { withGateway } from "@/lib/byok/gateway"
 import {
   completeGeneration,
   loadGeneration,
@@ -37,15 +38,17 @@ export const generateImageTask = task({
     reportStep("Generating your images")
     const references = await Promise.all(settings.references.map(readReference))
 
-    const { images } = await generateImage({
-      model: settings.model,
-      prompt:
-        references.length > 0
-          ? { images: references, text: settings.prompt }
-          : settings.prompt,
-      n: settings.count,
-      aspectRatio: settings.aspectRatio,
-    })
+    const { images } = await withGateway(row, (gateway) =>
+      generateImage({
+        model: gateway.imageModel(settings.model),
+        prompt:
+          references.length > 0
+            ? { images: references, text: settings.prompt }
+            : settings.prompt,
+        n: settings.count,
+        aspectRatio: settings.aspectRatio,
+      })
+    )
 
     reportStep("Saving")
     return completeGeneration(

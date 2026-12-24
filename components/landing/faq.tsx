@@ -8,21 +8,18 @@ const fiveSeconds = (name: string) =>
   formatUsd(5 * VIDEO_MODELS.find((model) => model.name === name)!.usdPerSecond("720p", true))
 
 // Every answer describes what the code does today.
-const QUESTIONS: { question: string; answer: string; draft?: boolean }[] = [
+const QUESTIONS: { question: string; answer: string }[] = [
   {
     question: "Is it free?",
-    answer: "The app is free and MIT licensed. AI generation, file storage and hosting are not: the providers bill whoever runs the app.",
+    answer: "The app is free and MIT licensed. AI generation is not: it runs on your own AI Gateway key, and Vercel bills you. File storage and hosting are paid by whoever runs the app.",
   },
-  // The two API key questions stay hidden until Phase 3 builds your own key.
   {
     question: "What is an API key?",
-    answer: "A password-like code from an AI service that lets software use an account and be billed to it. Today the key belongs to whoever runs the app. Adding your own key is planned and does not work yet.",
-    draft: true,
+    answer: "A password-like code from an AI service that lets software use an account and be billed to it. To generate here, you add your own Vercel AI Gateway key in Settings. Without one you can still look around and fill in the forms.",
   },
   {
     question: "Is my key safe?",
-    answer: "Today the app never asks for your key. The AI Gateway key is a server setting and is not sent to the browser. How your own keys will be stored is not built yet.",
-    draft: true,
+    answer: "It is stored encrypted, is not sent back to your browser after you save it, and is not put in job data, logs or error reports. But whoever runs this copy of the app holds the master key, so they can technically read your key. Only add it to a copy run by someone you trust, give the key a budget and an expiry date, and delete it on Vercel if you are in doubt.",
   },
   {
     question: "What does a video cost?",
@@ -42,7 +39,7 @@ const QUESTIONS: { question: string; answer: string; draft?: boolean }[] = [
   },
   {
     question: "Can I self-host it?",
-    answer: "Yes. You need Node.js 22.12 or later and Docker for the database. Generation also needs a private bucket, a Trigger.dev project and an AI Gateway key. The project is in active development and not ready for production.",
+    answer: "Yes. You need Node.js 22.12 or later and Docker for the database. Generation also needs a private bucket and a Trigger.dev project, and each user adds their own AI Gateway key. The project is in active development and not ready for production.",
   },
 ]
 
@@ -53,7 +50,7 @@ export function Faq() {
         Questions
       </h2>
       <div data-reveal className="border-t">
-        {QUESTIONS.filter((item) => !item.draft).map(({ question, answer }) => (
+        {QUESTIONS.map(({ question, answer }) => (
           <details key={question} className="group border-b">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg/7 font-semibold [&::-webkit-details-marker]:hidden">
               {question}

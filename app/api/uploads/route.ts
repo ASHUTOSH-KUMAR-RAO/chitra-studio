@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/server/session"
+import { requireUserForChange } from "@/lib/server/session"
 import {
   UPLOAD_TTL_MS,
   extensionFor,
@@ -29,7 +29,7 @@ const QUOTA = { bytes: 2048 * MB, files: 200 }
  * and returns its key, which a generation request can then point at.
  */
 export async function POST(request: Request) {
-  const user = await requireUser(request)
+  const user = await requireUserForChange(request)
   if (user.error) return user.error
 
   const form = await request.formData().catch(() => null)

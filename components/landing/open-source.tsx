@@ -12,7 +12,7 @@ const COMMANDS = `git clone ${REPO_URL}.git
 cd chitra-studio
 npm ci
 cp .env.example .env.local
-# set BETTER_AUTH_SECRET in .env.local
+# set BETTER_AUTH_SECRET and BYOK_MASTER_KEYS in .env.local
 docker compose up -d --wait
 npm run db:migrate
 npm run dev`
@@ -37,9 +37,9 @@ export function OpenSource() {
           Free and open source.
         </h2>
         <p className="max-w-[48ch] text-lg/8 text-muted-foreground">
-          The app costs nothing. AI generation does: the provider bills whoever
-          runs this copy of the app, through their own key. Storage and hosting
-          are theirs to pay too.
+          The app costs nothing. AI generation does: you add your own AI Gateway
+          key, and Vercel bills you for what you generate. Storage and hosting
+          are paid by whoever runs this copy of the app.
         </p>
       </div>
 
