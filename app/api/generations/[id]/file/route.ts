@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm"
 import { getDb, schema } from "@/lib/db"
 import { requireUser } from "@/lib/server/session"
 import { extensionFor, signUrl } from "@/lib/storage"
+import { apiError } from "@/lib/server/api-error"
 
 /** How long a signed bucket link works, in seconds. */
 const LINK_TTL = 60 * 60
@@ -51,10 +52,7 @@ export async function GET(
   const output = generation?.outputs[index]
 
   if (!output) {
-    return Response.json(
-      { error: "File not found.", code: "not_found" },
-      { status: 404 }
-    )
+    return apiError(404, "not_found", "File not found.")
   }
 
   const url = await signUrl(output.key, {

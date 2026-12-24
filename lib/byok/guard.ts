@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm"
 
 import { getDb, schema } from "@/lib/db"
 import { requireUserForChange } from "@/lib/server/session"
+import { apiError } from "@/lib/server/api-error"
 
 const LIMIT = 10
 const WINDOW_MS = 60 * 1000
@@ -36,10 +37,7 @@ export async function guardKeyChange(request: Request) {
 
   if (await overLimit(user.userId)) {
     return {
-      error: Response.json(
-        { error: "Too many attempts. Wait a minute, then try again.", code: "too_many" },
-        { status: 429 }
-      ),
+      error: apiError(429, "too_many", "Too many attempts. Wait a minute, then try again."),
     }
   }
   return user

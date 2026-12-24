@@ -1,4 +1,5 @@
 import { getAuth } from "@/lib/auth"
+import { apiError } from "@/lib/server/api-error"
 
 /** The signed-in user, checked against the session stored in the database. */
 export async function requireUser(request: Request) {
@@ -6,10 +7,7 @@ export async function requireUser(request: Request) {
 
   if (!session) {
     return {
-      error: Response.json(
-        { error: "Sign in first.", code: "unauthorized" },
-        { status: 401 }
-      ),
+      error: apiError(401, "unauthorized", "Sign in first."),
     }
   }
   return { userId: session.user.id }
@@ -26,10 +24,7 @@ export async function requireUserForChange(request: Request) {
 
   if (request.headers.get("origin") !== new URL(process.env.BETTER_AUTH_URL!).origin) {
     return {
-      error: Response.json(
-        { error: "That request did not come from this app.", code: "cross_site" },
-        { status: 403 }
-      ),
+      error: apiError(403, "cross_site", "That request did not come from this app."),
     }
   }
   return user

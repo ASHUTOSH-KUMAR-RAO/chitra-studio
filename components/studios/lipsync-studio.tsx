@@ -26,12 +26,7 @@ import {
 } from "@/lib/studios"
 import { usePickedPrompt } from "@/lib/studio-draft"
 import type { Upload } from "@/lib/upload"
-import { cn } from "@/lib/utils"
-
-/** Keeps a setting when the new model offers it, else takes the model's first. */
-function keep<T>(options: readonly T[], current: T) {
-  return options.includes(current) ? current : options[0]
-}
+import { cn, keepIfOffered } from "@/lib/utils"
 
 /**
  * Lipsync Studio: add the portrait and write the line in the composer, pick
@@ -60,9 +55,9 @@ export function LipsyncStudio() {
   function changeModel(id: string) {
     const next = getLipsyncModel(id)!
     setModelId(id)
-    setDuration(keep(lipsyncDurations(next), duration))
-    setAspectRatio(keep(next.aspectRatios, aspectRatio))
-    setResolution(keep(next.resolutions, resolution))
+    setDuration(keepIfOffered(lipsyncDurations(next), duration))
+    setAspectRatio(keepIfOffered(next.aspectRatios, aspectRatio))
+    setResolution(keepIfOffered(next.resolutions, resolution))
   }
 
   const settings: LipsyncSettings | null =

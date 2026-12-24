@@ -1,16 +1,14 @@
-import { generateText } from "ai"
 import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
-import { KeyError } from "@/lib/byok/errors"
-import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
+import type { KeyOwner } from "@/lib/byok/gateway"
 import {
-  DIRECTOR_MODEL,
   EDIT_MODEL,
   EDIT_STEPS,
   RESOLUTIONS,
 } from "@/lib/catalog"
 import { editDuration, type VideoEditSettings } from "@/lib/generation"
 import {
+  askDirector,
   completeGeneration,
   generateVideo,
   loadGeneration,
@@ -47,9 +45,9 @@ async function writeDirection(
   clipUrl: string,
   referenceUrls: string[]
 ) {
-  try {
-    const { text } = await withGateway(owner, (gateway) => generateText({
-      model: gateway.languageModel(DIRECTOR_MODEL),
+  return askDirector(
+    owner,
+    {
       instructions: `You direct a video-to-video model. You are given a reference clip, optional reference images of characters or objects, and the user's request. ${BRIEFS[settings.mode]} Write one instruction of at most 120 words for the video model. Describe the clip's motion and camera concretely, say exactly what is replaced and by what (refer to the images as "the reference image(s)"), and what must stay. Reply with the instruction only.`,
       messages: [
         {
@@ -69,13 +67,9 @@ async function writeDirection(
           ],
         },
       ],
-    }))
-    return text.trim() || fallbackDirection(settings)
-  } catch (error) {
-    if (error instanceof KeyError) throw error
-    logger.warn("Writing the direction failed, using the template", { error })
-    return fallbackDirection(settings)
-  }
+    },
+    { fallback: fallbackDirection(settings), warning: "Writing the direction failed, using the template" }
+  )
 }
 
 /**

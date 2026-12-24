@@ -6,16 +6,18 @@ import {
   putObject,
   uploadPrefix,
 } from "@/lib/storage"
+import { MAX_CLIP_BYTES, MAX_IMAGE_BYTES } from "@/lib/upload-limits"
+import { apiError } from "@/lib/server/api-error"
 
 const MB = 1024 * 1024
 
 /** What a user may upload as a reference, and how large it may be. */
 const LIMITS: Record<string, number> = {
-  "image/jpeg": 20 * MB,
-  "image/png": 20 * MB,
-  "image/webp": 20 * MB,
-  "video/mp4": 100 * MB,
-  "video/quicktime": 100 * MB,
+  "image/jpeg": MAX_IMAGE_BYTES,
+  "image/png": MAX_IMAGE_BYTES,
+  "image/webp": MAX_IMAGE_BYTES,
+  "video/mp4": MAX_CLIP_BYTES,
+  "video/quicktime": MAX_CLIP_BYTES,
 }
 
 /**
@@ -36,27 +38,15 @@ export async function POST(request: Request) {
   const file = form?.get("file")
 
   if (!(file instanceof File)) {
-    return Response.json({ error: "Attach a file.", code: "missing_file" }, { status: 400 })
+    return apiError(400, "missing_file", "Attach a file.")
   }
 
   const limit = LIMITS[file.type]
   if (!limit) {
-    return Response.json(
-      {
-        error: "Use a JPEG, PNG or WebP image, or an MP4 or MOV clip.",
-        code: "unsupported_type",
-      },
-      { status: 415 }
-    )
+    return apiError(415, "unsupported_type", "Use a JPEG, PNG or WebP image, or an MP4 or MOV clip.")
   }
   if (file.size > limit) {
-    return Response.json(
-      {
-        error: `That file is over the ${limit / MB} MB limit.`,
-        code: "file_too_large",
-      },
-      { status: 413 }
-    )
+    return apiError(413, "file_too_large", `That file is over the ${limit / MB} MB limit.`)
   }
 
   const prefix = uploadPrefix(user.userId)
@@ -67,13 +57,10 @@ export async function POST(request: Request) {
   )
   const bytes = stored.reduce((total, object) => total + object.size, 0)
   if (stored.length >= QUOTA.files || bytes + file.size > QUOTA.bytes) {
-    return Response.json(
-      {
-        error:
-          "You have reached your limit for reference uploads. They clear a day after they are added.",
-        code: "upload_quota",
-      },
-      { status: 429 }
+    return apiError(
+      429,
+      "upload_quota",
+      "You have reached your limit for reference uploads. They clear a day after they are added."
     )
   }
 

@@ -1,12 +1,11 @@
-import { generateText } from "ai"
 import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk"
 
-import { KeyError } from "@/lib/byok/errors"
-import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
-import { DIRECTOR_MODEL, MARKETING_MODEL, RESOLUTIONS } from "@/lib/catalog"
+import type { KeyOwner } from "@/lib/byok/gateway"
+import { MARKETING_MODEL, RESOLUTIONS } from "@/lib/catalog"
 import type { MarketingSettings } from "@/lib/generation"
 import { MARKETING_STEPS, getAdFormat, type AdFormat } from "@/lib/studios"
 import {
+  askDirector,
   completeGeneration,
   generateVideo,
   loadGeneration,
@@ -32,9 +31,9 @@ async function writeAd(
   format: AdFormat,
   productUrls: string[]
 ) {
-  try {
-    const { text } = await withGateway(owner, (gateway) => generateText({
-      model: gateway.languageModel(DIRECTOR_MODEL),
+  return askDirector(
+    owner,
+    {
       instructions: `You direct a video model that makes ${settings.duration}-second product ads in ${settings.aspectRatio}. You are given photos of the product, the ad format and an optional brief. ${format.direction} Write one instruction of at most 120 words for the video model. Say what the product is and describe its shape, colours and label so it stays exactly as photographed (refer to the photos as "the reference image(s)"). Then describe the ad beat by beat, with sound, for this format. Do not invent claims, prices or on-screen text. Reply with the instruction only.`,
       messages: [
         {
@@ -53,13 +52,9 @@ async function writeAd(
           ],
         },
       ],
-    }))
-    return text.trim() || fallbackDirection(settings, format)
-  } catch (error) {
-    if (error instanceof KeyError) throw error
-    logger.warn("Writing the ad failed, using the template", { error })
-    return fallbackDirection(settings, format)
-  }
+    },
+    { fallback: fallbackDirection(settings, format), warning: "Writing the ad failed, using the template" }
+  )
 }
 
 /**

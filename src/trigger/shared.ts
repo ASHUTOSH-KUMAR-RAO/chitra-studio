@@ -1,4 +1,6 @@
 import {
+  generateText,
+  type ModelMessage,
   experimental_getVideoStatus as getVideoStatus,
   experimental_startVideo as startVideo,
 } from "ai"
@@ -7,6 +9,7 @@ import { eq } from "drizzle-orm"
 
 import { KeyError, SafeError } from "@/lib/byok/errors"
 import { withGateway, type KeyOwner } from "@/lib/byok/gateway"
+import { DIRECTOR_MODEL } from "@/lib/catalog"
 import { getDb, schema } from "@/lib/db"
 import type { GenerationRow, StoredOutput } from "@/lib/db/schema"
 import { failGeneration } from "@/lib/generations"
@@ -62,6 +65,19 @@ export async function settleFailure({
   )
 }
 
+/** Makes up to three attempts, waiting 2 and then 4 seconds between them. */
+async function withRetries<T>(call: () => Promise<T>, warning: string): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await call()
+    } catch (error) {
+      if (attempt === 3) throw error
+      logger.warn(warning, { error, attempt })
+      await new Promise((resolve) => setTimeout(resolve, attempt * 2000))
+    }
+  }
+}
+
 export type GeneratedFile = { body: Uint8Array; contentType: string }
 
 /**
@@ -87,16 +103,10 @@ export async function completeGeneration(row: GenerationRow, files: GeneratedFil
 
   try {
     for (const [index, file] of files.entries()) {
-      for (let attempt = 1; ; attempt++) {
-        try {
-          await putObject(outputs[index].key, file.body, file.contentType)
-          break
-        } catch (error) {
-          if (attempt === 3) throw error
-          logger.warn("Storing a result failed, retrying", { error, attempt })
-          await new Promise((resolve) => setTimeout(resolve, attempt * 2000))
-        }
-      }
+      await withRetries(
+        () => putObject(outputs[index].key, file.body, file.contentType),
+        "Storing a result failed, retrying"
+      )
     }
   } catch (error) {
     await discard()
@@ -114,6 +124,28 @@ export async function completeGeneration(row: GenerationRow, files: GeneratedFil
   if (updated.length === 0) await discard()
 
   return { generationId: row.id, outputs: outputs.length }
+}
+
+/**
+ * Has the director model write a prompt for the video model. The generation is
+ * already started, so a failure falls back to `fallback`, unless the user's key
+ * is the problem.
+ */
+export async function askDirector(
+  owner: KeyOwner,
+  request: { instructions: string } & ({ prompt: string } | { messages: ModelMessage[] }),
+  { fallback, warning }: { fallback: string; warning: string }
+) {
+  try {
+    const { text } = await withGateway(owner, (gateway) =>
+      generateText({ model: gateway.languageModel(DIRECTOR_MODEL), ...request })
+    )
+    return text.trim() || fallback
+  } catch (error) {
+    if (error instanceof KeyError) throw error
+    logger.warn(warning, { error })
+    return fallback
+  }
 }
 
 type ProviderVideo =
@@ -186,15 +218,7 @@ export async function generateVideo(
     }
 
     // The provider-hosted link expires, so the bytes are read right away.
-    for (let attempt = 1; ; attempt++) {
-      try {
-        return await readVideo(video)
-      } catch (error) {
-        if (attempt === 3) throw error
-        logger.warn("Reading the video failed, retrying", { error, attempt })
-        await new Promise((resolve) => setTimeout(resolve, attempt * 2000))
-      }
-    }
+    return withRetries(() => readVideo(video), "Reading the video failed, retrying")
   }
 
   throw new AbortTaskRunError("The generation timed out.")
