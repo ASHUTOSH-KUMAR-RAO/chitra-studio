@@ -37,7 +37,7 @@ export default function CreateVideoPage() {
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col gap-9 px-5 pt-8 pb-8 xl:px-12 xl:pt-12 xl:pb-12">
           <div className="flex flex-col gap-2.5">
-            <h1 className="text-xl/7 font-semibold">
+            <h1 className="title-tool">
               Make a video from a prompt or an image
             </h1>
             <p className="text-sm/5 text-muted-foreground">

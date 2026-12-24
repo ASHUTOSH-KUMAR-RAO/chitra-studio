@@ -170,6 +170,30 @@
   font-weight: 400;
 }
 
+/* Lens lines beside a heading, never under its text, fading out at both ends. */
+.lens-fade {
+  mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
+}
+
+/* The two heading sizes of the app screens. Yatra One needs 24px or more. */
+@utility title-page {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-weight: 400;
+  font-size: 1.875rem;
+  line-height: 1.3;
+  @variant sm {
+    font-size: 2.25rem;
+  }
+}
+@utility title-tool {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
 /* Generation loading: the lens lines pull into focus and drift out again. */
 @keyframes pull-focus {
   from { filter: blur(5px); opacity: 0.55; }

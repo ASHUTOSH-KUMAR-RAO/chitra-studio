@@ -12,12 +12,14 @@ export default function StudiosPage() {
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="mx-auto flex w-full max-w-288 flex-col gap-6 px-4 pb-8">
-        {/* The lens lines sit behind the heading only. */}
-        <div className="lens-texture flex flex-col gap-1.5 py-6 sm:py-8">
-          <h1 className="font-display text-3xl/[1.3] sm:text-4xl/[1.3]">Studios</h1>
-          <p className="text-sm/5 text-muted-foreground">
-            Workspaces built for one job each, so you never start from a blank prompt.
-          </p>
+        <div className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:gap-8 sm:py-8">
+          <div className="flex flex-col gap-1.5">
+            <h1 className="title-page">Studios</h1>
+            <p className="text-sm/5 text-muted-foreground">
+              Workspaces built for one job each, so you never start from a blank prompt.
+            </p>
+          </div>
+          <div aria-hidden="true" className="lens-texture lens-fade h-8 sm:h-16 sm:flex-1" />
         </div>
 
         <section aria-label="All studios">

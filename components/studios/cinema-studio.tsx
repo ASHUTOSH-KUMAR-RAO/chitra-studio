@@ -364,7 +364,7 @@ export function CinemaStudio() {
             className="h-20 w-32 shrink-0 rotate-7 rounded-xl object-cover opacity-75 sm:h-28 sm:w-45"
           />
         </div>
-        <h1 className="text-center text-2xl/8 font-semibold sm:text-[32px]/10">
+        <h1 className="text-center title-page">
           Set the camera.{" "}
           <span className="text-primary">Shoot the impossible.</span>
         </h1>

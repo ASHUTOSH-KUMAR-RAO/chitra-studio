@@ -36,7 +36,7 @@ export function PresetPicker() {
     <>
       <PanelHeader className="h-15">
         <div className="flex min-w-0 items-baseline gap-2.5">
-          <h1 className="text-base/6 font-semibold whitespace-nowrap">
+          <h1 className="title-tool whitespace-nowrap">
             Camera presets
           </h1>
           <p className="truncate text-[13px] text-muted-foreground max-sm:hidden">

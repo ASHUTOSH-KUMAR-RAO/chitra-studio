@@ -79,7 +79,7 @@ export function MarketingStudio() {
         <p className="text-[13px]/4 font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           Marketing Studio
         </p>
-        <h1 className="text-center text-2xl/8 font-semibold sm:text-[32px]/10">
+        <h1 className="text-center title-page">
           From product photo to video ad
         </h1>
       </div>

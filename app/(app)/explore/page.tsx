@@ -69,12 +69,14 @@ export default function ExplorePage() {
     <ScrollArea className="min-h-0 flex-1">
       <div className="mx-auto flex w-full max-w-page flex-col gap-9 px-4 pt-2 pb-8">
         <section aria-labelledby="tools-title" className="flex shrink-0 flex-col gap-4">
-          {/* The lens lines sit behind the heading only, never behind the cards. */}
-          <div className="lens-texture flex flex-col gap-1 py-4">
-            <h1 id="tools-title" className="font-display text-3xl/[1.3] sm:text-4xl/[1.3]">
-              What will you make?
-            </h1>
-            <p className="text-sm/5 text-muted-foreground">Every tool starts here. Nothing runs until you press Generate.</p>
+          <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-8">
+            <div className="flex flex-col gap-1">
+              <h1 id="tools-title" className="title-page">
+                What will you make?
+              </h1>
+              <p className="text-sm/5 text-muted-foreground">Every tool starts here. Nothing runs until you press Generate.</p>
+            </div>
+            <div aria-hidden="true" className="lens-texture lens-fade h-8 sm:h-16 sm:flex-1" />
           </div>
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {tools.map((tool) => (
