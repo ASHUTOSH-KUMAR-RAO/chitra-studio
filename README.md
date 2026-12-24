@@ -135,6 +135,7 @@ npx trigger.dev@4.9.3 dev --env-file .env.local
 | `AI_GATEWAY_API_KEY` | For generation | Vercel AI Gateway key |
 | `NEXT_PUBLIC_POSTHOG_KEY` | No | PostHog project key. Empty means nothing is sent |
 | `NEXT_PUBLIC_POSTHOG_HOST` | No | PostHog address |
+| `NEXT_PUBLIC_MEDIA_BASE_URL` | No | Base address of the landing page's video clips, such as a public bucket URL. Empty serves them from `media-local/`. Set it before you build |
 
 For Google sign-in, add the redirect URI `http://localhost:3000/api/auth/callback/google` to your [Google OAuth client](https://console.cloud.google.com/apis/credentials).
 
@@ -187,7 +188,7 @@ The web app and the worker are deployed separately.
 
 These are planned. They do not work yet.
 
-1. UI redesign.
+1. UI redesign. The landing page and video screens are done. The other app screens are in progress.
 2. User API keys, so each user pays for their own generations.
 3. Security work and launch.
 
