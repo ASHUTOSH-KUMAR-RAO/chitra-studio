@@ -7,6 +7,7 @@ import { getDb, schema } from "@/lib/db"
 import {
   GENERATION_KINDS,
   parseGenerationSettings,
+  UPLOAD_FIELDS,
   type GenerationKind,
 } from "@/lib/generation"
 import { dispatch, listJobs, saveRunId, toJob } from "@/lib/generations"
@@ -14,20 +15,10 @@ import { reportError } from "@/lib/monitoring/server"
 import { readJson, requireUser, requireUserForChange } from "@/lib/server/session"
 import { UPLOADS_ROOT, uploadPrefix } from "@/lib/storage"
 
-/** The request fields that name an uploaded file. */
-const UPLOAD_FIELDS = [
-  "startFrame",
-  "endFrame",
-  "clip",
-  "references",
-  "portrait",
-  "products",
-]
-
 function namesForeignUpload(body: unknown, ownPrefix: string) {
   if (typeof body !== "object" || body === null) return false
   return Object.entries(body)
-    .filter(([field]) => UPLOAD_FIELDS.includes(field))
+    .filter(([field]) => (UPLOAD_FIELDS as readonly string[]).includes(field))
     .flatMap(([, value]): unknown[] => [value].flat())
     .some(
       (key) =>

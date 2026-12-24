@@ -223,6 +223,20 @@ export function estimateUsd(settings: GenerationSettings) {
   }
 }
 
+/**
+ * Every request field that names an uploaded file. The parsers can read an
+ * upload only through this list, and the route checks each one's owner.
+ */
+export const UPLOAD_FIELDS = [
+  "startFrame",
+  "endFrame",
+  "clip",
+  "references",
+  "portrait",
+  "products",
+] as const
+type UploadField = (typeof UPLOAD_FIELDS)[number]
+
 type Body = Record<string, unknown>
 
 function text(value: unknown, max: number) {
@@ -230,16 +244,18 @@ function text(value: unknown, max: number) {
 }
 
 /** Accepts only upload keys under `uploadPrefix`, the user's own. */
-function uploadChecks(uploadPrefix: string) {
-  const upload = (value: unknown) =>
+function uploadChecks(input: Body, uploadPrefix: string) {
+  const ownKey = (value: unknown) =>
     typeof value === "string" &&
     value.startsWith(uploadPrefix) &&
     !value.includes("..")
       ? value
       : null
-  const uploads = (value: unknown, max: number) => {
+  const upload = (field: UploadField) => ownKey(input[field])
+  const uploads = (field: UploadField, max: number, ifAbsent?: string[]) => {
+    const value = input[field] ?? ifAbsent
     if (!Array.isArray(value) || value.length > max) return null
-    const keys = value.map(upload)
+    const keys = value.map(ownKey)
     return keys.every((key) => key !== null) ? (keys as string[]) : null
   }
   return { upload, uploads }
@@ -258,8 +274,8 @@ function parseVideo(input: Body, { upload }: UploadChecks): VideoSettings | null
   if (!model.resolutions.includes(resolution as Resolution)) return null
   if (typeof audio !== "boolean" || typeof enhance !== "boolean") return null
 
-  const startFrame = input.startFrame ? upload(input.startFrame) : undefined
-  const endFrame = input.endFrame ? upload(input.endFrame) : undefined
+  const startFrame = input.startFrame ? upload("startFrame") : undefined
+  const endFrame = input.endFrame ? upload("endFrame") : undefined
   if (startFrame === null || endFrame === null) return null
   // An end frame needs a start frame, and a model that takes both.
   if (endFrame && (!startFrame || model.frames !== "start-and-end")) return null
@@ -281,8 +297,8 @@ function parseVideo(input: Body, { upload }: UploadChecks): VideoSettings | null
 
 function parseVideoEdit(input: Body, { upload, uploads }: UploadChecks): VideoEditSettings | null {
   const prompt = text(input.prompt, 4000)
-  const clip = upload(input.clip)
-  const references = uploads(input.references, EDIT_MAX_REFERENCES)
+  const clip = upload("clip")
+  const references = uploads("references", EDIT_MAX_REFERENCES)
   const { mode, clipDuration, resolution } = input
   if (prompt === null || !clip || !references) return null
   if (!EDIT_MODES.some((candidate) => candidate.id === mode)) return null
@@ -316,7 +332,7 @@ function parseImage(input: Body, { uploads }: UploadChecks): ImageSettings | nul
   if (!IMAGE_ASPECT_RATIOS.includes(aspectRatio as ImageAspectRatio)) return null
   if (!Number.isInteger(count) || (count as number) < 1) return null
   if ((count as number) > IMAGE_MAX_COUNT) return null
-  const references = uploads(input.references ?? [], model.maxReferences)
+  const references = uploads("references", model.maxReferences, [])
   if (!references) return null
 
   return {
@@ -355,7 +371,7 @@ function parseCinema(input: Body, { upload }: UploadChecks): CinemaSettings | nu
   if (!CINEMA_MODEL.aspectRatios.includes(aspectRatio as AspectRatio)) return null
   if (!CINEMA_MODEL.resolutions.includes(resolution as Resolution)) return null
   if (typeof audio !== "boolean") return null
-  const startFrame = input.startFrame ? upload(input.startFrame) : undefined
+  const startFrame = input.startFrame ? upload("startFrame") : undefined
   if (startFrame === null) return null
 
   return {
@@ -378,7 +394,7 @@ function parseCinema(input: Body, { upload }: UploadChecks): CinemaSettings | nu
 
 function parseLipsync(input: Body, { upload }: UploadChecks): LipsyncSettings | null {
   const prompt = text(input.prompt, 4000)
-  const portrait = upload(input.portrait)
+  const portrait = upload("portrait")
   const model = getLipsyncModel(String(input.model))
   const voice = findChoice(LIPSYNC_VOICES, input.voice)
   const delivery = findChoice(LIPSYNC_DELIVERIES, input.delivery)
@@ -406,7 +422,7 @@ function parseLipsync(input: Body, { upload }: UploadChecks): LipsyncSettings | 
 function parseMarketing(input: Body, { uploads }: UploadChecks): MarketingSettings | null {
   const prompt = text(input.prompt, 2000)
   const format = getAdFormat(input.format)
-  const products = uploads(input.products, MARKETING_MAX_PRODUCTS)
+  const products = uploads("products", MARKETING_MAX_PRODUCTS)
   const { duration, aspectRatio, resolution } = input
   if (prompt === null || !format || !products || products.length === 0) return null
   if (!(MARKETING_DURATIONS as readonly unknown[]).includes(duration)) return null
@@ -435,7 +451,7 @@ export function parseGenerationSettings(
 ): GenerationSettings | null {
   if (typeof body !== "object" || body === null) return null
   const input = body as Body
-  const files = uploadChecks(uploadPrefix)
+  const files = uploadChecks(input, uploadPrefix)
 
   switch (input.kind) {
     case "video":
