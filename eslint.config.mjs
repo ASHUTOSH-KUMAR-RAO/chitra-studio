@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Screenshot scripts and output, git ignored too.
     ".playwright-mcp/**",
+    // Installed agent skills, not the app's code.
+    ".agents/**",
+    ".claude/**",
   ]),
 ]);
 
