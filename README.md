@@ -10,14 +10,13 @@ A free, open-source, self-hostable app for AI video, image and voice generation.
 
 </div>
 
-> **Status:** in active development. Not ready for production. Sign-in and data access have automated tests. Generation has not yet been tested end to end with real provider keys in this version.
+> **Status:** in active development. Not ready for production. Sign-in, data access and API key handling have automated tests. Generation has not yet been tested end to end with real provider keys in this version.
 
 **Costs:** the app is free. AI generation, file storage and hosting are not. Each user adds their own [Vercel AI Gateway](https://vercel.com/ai-gateway) key and pays for their own generations; there is no shared key. Whoever runs the app pays for storage, background jobs and hosting. The app shows an estimated provider cost in US dollars next to the Generate button. The estimate is not a bill.
 
-<!-- Screenshots go here after the UI redesign. -->
-
 ## Features
 
+- **Explore:** one page that leads to every tool, with example prompts.
 - **Create video** from a prompt or a start image, with camera presets.
 - **Edit video** by transferring motion from a clip or swapping an object.
 - **Images:** generate new ones, or edit with reference images.
@@ -27,6 +26,7 @@ A free, open-source, self-hostable app for AI video, image and voice generation.
 - **Marketing Studio:** turn product photos into a video ad.
 - **Accounts:** email and password, with optional Google sign-in. Sign-up is off by default.
 - **Private libraries:** each user sees only their own files and results.
+- **Light and dark themes,** and a Settings page for your name and theme.
 - **Your own AI key:** add, test, replace and remove it in Settings. It is stored encrypted.
 
 ## Tech stack
@@ -206,7 +206,7 @@ The web app and the worker are deployed separately.
 
 ## Before launch
 
-- **Client IP for rate limits.** Limits use the `x-forwarded-for` header, which a client can fake. Run the app behind a reverse proxy that overwrites it.
+- **Client IP for rate limits.** Sign-in limits use the `x-forwarded-for` header, which a client can fake. Run the app behind a reverse proxy that overwrites it.
 - **No email verification.** Anyone can sign up with any email address while sign-up is open.
 - **No password reset.** A user who forgets their password cannot get back in.
 - **No limit on generations.** A signed-in user can start as many as their own AI Gateway credit allows, and each one uses your worker, storage and hosting.
@@ -232,4 +232,4 @@ See [SECURITY.md](SECURITY.md). Do not report security problems in a public issu
 
 Built and maintained by Ashutosh Kumar Rao. Released under the MIT License. See [LICENSE](LICENSE) for all copyright notices.
 
-The MIT licence covers the code. It does not cover the stock photos and clips on the landing page: see [MEDIA-CREDITS.md](MEDIA-CREDITS.md).
+The MIT licence covers the code. It does not cover the stock photos and clips on the landing page, the sign-in screens and inside the app: see [MEDIA-CREDITS.md](MEDIA-CREDITS.md).
