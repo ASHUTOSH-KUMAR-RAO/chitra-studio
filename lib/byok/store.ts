@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm"
 import { currentKeyVersion, open, seal } from "@/lib/byok/crypto"
 import { KeyError } from "@/lib/byok/errors"
 import { getDb, schema } from "@/lib/db"
+import { reportError } from "@/lib/monitoring/server"
 
 const { apiKeys } = schema
 
@@ -45,12 +46,16 @@ export async function loadKey(userId: string, keyId?: string) {
 
   const apiKey = open(userId, row)
 
-  // Master key rotation: move the row to the newest one as it is used.
+  // Master key rotation: move the row to the newest one as it is used. The key
+  // is already open, so a failed write is left for the next use.
   if (row.keyVersion !== currentKeyVersion()) {
     await getDb()
       .update(apiKeys)
       .set(seal(userId, apiKey))
       .where(and(eq(apiKeys.userId, userId), eq(apiKeys.keyId, row.keyId)))
+      .catch((error) =>
+        reportError("Failed to move an API key to the newest master key", error, "server")
+      )
   }
   return apiKey
 }

@@ -3,11 +3,14 @@ import { runs, tasks } from "@trigger.dev/sdk"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { DELETE as deleteGeneration } from "@/app/api/generations/[id]/route"
 import { POST as generate } from "@/app/api/generations/route"
 import { DELETE, GET, POST, PUT } from "@/app/api/key/route"
+import { POST as upload } from "@/app/api/uploads/route"
 import { open, seal } from "@/lib/byok/crypto"
 import { loadKey, saveKey } from "@/lib/byok/store"
 import { getDb, schema } from "@/lib/db"
+import { listJobs } from "@/lib/generations"
 
 import { createUser, request, resetDatabase } from "./helpers"
 
@@ -338,5 +341,113 @@ describe("a generation", () => {
 
     expect((await remove(alice)).status).toBe(200)
     expect(runs.retrieve).not.toHaveBeenCalled()
+  })
+})
+
+describe("a change", () => {
+  const audio = { kind: "audio", prompt: "hello", model: "elevenlabs/eleven-v4", voice: "21m00Tcm4TlvDq8ikWAM" }
+
+  it.each([null, "https://evil.test"])("is refused from origin %s on every route", async (origin) => {
+    await saveKey(alice.id, ALICE_KEY)
+    await start(alice)
+    const [row] = await getDb().select().from(schema.generations)
+    vi.mocked(tasks.trigger).mockClear()
+    const from = (sent: Request) => {
+      if (origin === null) sent.headers.delete("origin")
+      else sent.headers.set("origin", origin)
+      return sent
+    }
+    const cookie = alice.cookie
+
+    const responses = [
+      await generate(from(request("/api/generations", { cookie, body: audio }))),
+      await deleteGeneration(from(request("/d", { cookie, method: "DELETE" })), {
+        params: Promise.resolve({ id: row.id }),
+      }),
+      await upload(from(request("/api/uploads", { cookie, body: new FormData() }))),
+    ]
+
+    expect(responses.map((response) => response.status)).toEqual([403, 403, 403])
+    expect(tasks.trigger).not.toHaveBeenCalled()
+    expect(await getDb().select().from(schema.generations)).toHaveLength(1)
+  })
+
+  it("starts nothing from a body that is not sent as JSON", async () => {
+    await saveKey(alice.id, ALICE_KEY)
+    const sent = request("/api/generations", { cookie: alice.cookie, body: audio })
+    sent.headers.set("content-type", "text/plain")
+
+    expect((await generate(sent)).status).toBe(400)
+    expect(tasks.trigger).not.toHaveBeenCalled()
+  })
+})
+
+describe("internal errors", () => {
+  it("carry no SQL parameter values", async () => {
+    const error: Error = await getDb()
+      .insert(schema.apiKeys)
+      .values({
+        userId: "no-such-user",
+        keyId: crypto.randomUUID(),
+        ...seal("no-such-user", ALICE_KEY),
+        last4: "WXYZ",
+      })
+      .then(
+        () => expect.unreachable(),
+        (error) => error
+      )
+
+    expect(error.message).toContain("Database query failed (23503)")
+    expect(`${error.stack}${JSON.stringify(error)}${String(error.cause ?? "")}`).not.toMatch(
+      /no-such-user|WXYZ/
+    )
+  })
+
+  it("are not stored when reconcile finds a run that failed", async () => {
+    await saveKey(alice.id, ALICE_KEY)
+    await start(alice)
+    vi.mocked(runs.retrieve).mockResolvedValueOnce({
+      isCompleted: true,
+      isSuccess: false,
+      status: "FAILED",
+      error: { message: "Failed query: select 1\nparams: secret" },
+    } as never)
+
+    const [job] = await listJobs(alice.id, "audio")
+
+    expect(job.error).toBe("The generation did not finish.")
+  })
+})
+
+describe("a broken master key", () => {
+  it.each([undefined, "1:abc"])("refuses to start a generation (%s)", async (value) => {
+    await saveKey(alice.id, ALICE_KEY)
+    if (value === undefined) delete process.env.BYOK_MASTER_KEYS
+    else process.env.BYOK_MASTER_KEYS = value
+
+    const response = await start(alice)
+
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ code: "not_configured" })
+    expect(await getDb().select().from(schema.generations)).toEqual([])
+    expect(tasks.trigger).not.toHaveBeenCalled()
+    expect(logged).toHaveLength(1)
+    expect(logged[0]).toContain("BYOK_MASTER_KEYS is missing or invalid")
+    if (value) expect(logged[0]).not.toContain(value)
+  })
+})
+
+describe("rotation", () => {
+  it("still returns the key when the row cannot be moved", async () => {
+    await saveKey(alice.id, ALICE_KEY)
+    process.env.BYOK_MASTER_KEYS = `2:${randomBytes(32).toString("base64")},${MASTER}`
+    const db = getDb()
+    vi.spyOn(db, "update").mockReturnValue({
+      set: () => ({ where: () => Promise.reject(new Error("read only")) }),
+    } as never)
+
+    expect(await loadKey(alice.id)).toBe(ALICE_KEY)
+    expect(logged.join()).toContain("Failed to move an API key")
+    expect(logged.join()).not.toContain(ALICE_KEY)
   })
 })

@@ -114,7 +114,7 @@ async function reconcile(row: GenerationRow): Promise<GenerationRow> {
         ? "The generation waited too long to start. Try again."
         : run.status === "CANCELED"
           ? "The generation was cancelled."
-          : (run.error?.message ?? "The generation did not finish.")
+          : "The generation did not finish."
     )
     if (settled) return settled
 

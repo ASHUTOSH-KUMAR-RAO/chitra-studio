@@ -154,7 +154,7 @@ Each user's AI Gateway key is encrypted with AES-256-GCM before it reaches the d
 node -e "console.log('1:'+require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-The number is the key's version. Without a master key, or with a weak one, the app refuses to save API keys.
+The number is the key's version. Without a master key, or with a weak one, the app refuses to save API keys or start generations.
 
 **Back it up** in a password manager or secret store, apart from your database backups. Use a different master key for each environment. If it is lost, no saved API key can be read, and every user has to add theirs again.
 

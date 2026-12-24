@@ -207,4 +207,31 @@ describe("a worker", () => {
     expect(fetch).toHaveBeenCalledOnce()
     expect(recorded(thrown)).not.toContain(KEY)
   })
+
+  it("keeps checking a started video when a check says there is no credit", async () => {
+    const fetch = gateway(
+      [200, { operation: { id: "op" } }],
+      [402, refusal("insufficient_funds")],
+      [200, { status: "error", error: "Render failed." }]
+    )
+
+    const { message } = await run(generateVideoTask, await queue({ ...VIDEO, enhance: false }))
+
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(message).toBe("Render failed.")
+  })
+
+  it("stores a generic message for an internal error", async () => {
+    const id = await queue(SPEECH)
+    await (generateSpeechTask as unknown as Task).onFailure({
+      payload: { generationId: id },
+      error: new Error("Failed query: select 1 params: secret"),
+    })
+
+    const [row] = await getDb()
+      .select()
+      .from(schema.generations)
+      .where(eq(schema.generations.id, id))
+    expect(row.error).toBe("The generation failed.")
+  })
 })

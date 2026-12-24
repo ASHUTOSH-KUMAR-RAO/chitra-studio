@@ -9,7 +9,7 @@ import { keyStatus, loadKey, removeKey, saveKey } from "@/lib/byok/store"
 import { currentKeyVersion } from "@/lib/byok/crypto"
 import { countRunning } from "@/lib/generations"
 import { reportError } from "@/lib/monitoring/server"
-import { requireUser } from "@/lib/server/session"
+import { readJson, requireUser } from "@/lib/server/session"
 
 /** Any printable string without spaces: the format of a key may change. */
 const KEY_FORMAT = /^[\x21-\x7e]{20,200}$/
@@ -58,11 +58,7 @@ export async function PUT(request: Request) {
   const user = await guardKeyChange(request)
   if (user.error) return user.error
 
-  const body: { apiKey?: unknown; confirm?: unknown } | null = request.headers
-    .get("content-type")
-    ?.startsWith("application/json")
-    ? await request.json().catch(() => null)
-    : null
+  const body = (await readJson(request)) as { apiKey?: unknown; confirm?: unknown } | null
   const apiKey = typeof body?.apiKey === "string" ? body.apiKey.trim() : ""
   if (!KEY_FORMAT.test(apiKey)) {
     return Response.json(

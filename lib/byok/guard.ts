@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import { sql } from "drizzle-orm"
 
 import { getDb, schema } from "@/lib/db"
-import { requireUser } from "@/lib/server/session"
+import { requireUserForChange } from "@/lib/server/session"
 
 const LIMIT = 10
 const WINDOW_MS = 60 * 1000
@@ -29,25 +29,18 @@ async function overLimit(userId: string) {
   return count > LIMIT
 }
 
-const refuse = (status: number, code: string, error: string) => ({
-  error: Response.json({ error, code }, { status }),
-})
-
-/**
- * A real session, a request from our own pages, and not too many of them.
- * The session cookie is SameSite=Lax; the Origin check also covers sibling
- * subdomains, which that does not.
- */
+/** A real session, a request from our own pages, and not too many of them. */
 export async function guardKeyChange(request: Request) {
-  const user = await requireUser(request)
+  const user = await requireUserForChange(request)
   if (user.error) return user
 
-  const origin = new URL(process.env.BETTER_AUTH_URL!).origin
-  if (request.headers.get("origin") !== origin) {
-    return refuse(403, "cross_site", "That request did not come from this app.")
-  }
   if (await overLimit(user.userId)) {
-    return refuse(429, "too_many", "Too many attempts. Wait a minute, then try again.")
+    return {
+      error: Response.json(
+        { error: "Too many attempts. Wait a minute, then try again.", code: "too_many" },
+        { status: 429 }
+      ),
+    }
   }
   return user
 }

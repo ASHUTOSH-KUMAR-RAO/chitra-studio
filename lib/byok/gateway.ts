@@ -3,7 +3,7 @@
  */
 import { createGateway, customProvider } from "ai"
 
-import { KeyError } from "@/lib/byok/errors"
+import { KeyError, SafeError } from "@/lib/byok/errors"
 import { loadKey } from "@/lib/byok/store"
 
 // A model named by a string would use AI_GATEWAY_API_KEY or a Vercel OIDC
@@ -41,13 +41,14 @@ function safeError(error: unknown, apiKey: string) {
     case 402:
       return new KeyError("no_credit")
     case 403:
-      return new Error("Your AI Gateway plan or settings do not allow this model.")
+      return new SafeError("Your AI Gateway plan or settings do not allow this model.")
     case 429:
-      return new Error("AI Gateway is limiting your requests. Wait a little, then try again.")
+      return new SafeError("AI Gateway is limiting your requests. Wait a little, then try again.")
+    case undefined:
+      // Not an answer from AI Gateway, so nothing is known about the message.
+      return new SafeError("The generation failed.")
     default:
-      return new Error(
-        redact(error instanceof Error ? error.message : "The generation failed.", apiKey)
-      )
+      return new SafeError(redact((error as Error).message, apiKey))
   }
 }
 

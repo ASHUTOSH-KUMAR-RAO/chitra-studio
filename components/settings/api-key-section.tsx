@@ -102,7 +102,7 @@ function KeyForm({ userId, saved }: { userId: string; saved: SavedKey }) {
             type="password"
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            autoComplete="off"
+            autoComplete="new-password"
             spellCheck={false}
             required
             className="h-10 flex-1"

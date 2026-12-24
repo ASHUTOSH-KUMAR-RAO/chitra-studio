@@ -1,3 +1,9 @@
+/**
+ * An error whose message was written, or cleaned, to be shown to the user. Any
+ * other error's message is never stored or sent back.
+ */
+export class SafeError extends Error {}
+
 /** Why a user's key cannot be used. Each has one fixed, safe message. */
 export const KEY_ERRORS = {
   not_configured: "This server is not set up to store API keys.",
@@ -11,7 +17,7 @@ export const KEY_ERRORS = {
 }
 
 /** A problem with the key itself: the generation cannot go on. */
-export class KeyError extends Error {
+export class KeyError extends SafeError {
   constructor(readonly code: keyof typeof KEY_ERRORS) {
     super(KEY_ERRORS[code])
     this.name = "KeyError"
