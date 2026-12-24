@@ -13,7 +13,7 @@ export default function CreditsPage() {
       </Link>
       <h1 className="title-page">Media credits</h1>
       <p className="max-w-[68ch] text-muted-foreground">
-        The photos and clips on the landing page, the sign-in screens and the Image examples are stock media, not AI output. The MIT licence
+        The photos and clips on the landing page, on the sign-in screens and inside the app are stock media, not AI output. The MIT licence
         covers the app&apos;s code and does not cover this media. Each item stays under the licence
         of its source:{" "}
         <a href="https://unsplash.com/license" className="underline underline-offset-4">Unsplash License</a>,{" "}

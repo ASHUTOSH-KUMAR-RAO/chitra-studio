@@ -181,6 +181,93 @@
       "place": "How it works: download",
       "creator": "Kari Shea",
       "page": "https://unsplash.com/photos/macbook-pro-on-top-of-brown-table-1SAnrIxw5OY"
+    },
+    "format-ugc": {
+      "place": "Ad format: UGC",
+      "creator": "Mona Jain",
+      "page": "https://unsplash.com/photos/black-and-silver-camera-with-black-tripod-AJRZMx9XV7M",
+      "position": "80% 50%"
+    },
+    "format-unboxing": {
+      "place": "Ad format: Unboxing",
+      "creator": "Finde Zukunft",
+      "page": "https://unsplash.com/photos/person-holding-brown-wooden-chopping-board-1vFtsAgKJOI",
+      "position": "65% 50%"
+    },
+    "format-hyper-motion": {
+      "place": "Ad format: Hyper motion",
+      "creator": "Vinicius \"amnx\" Amano",
+      "page": "https://unsplash.com/photos/clear-drinking-glass-with-ice-cubes-V1zGiNVPumM",
+      "position": "55% 60%"
+    },
+    "format-tv-spot": {
+      "place": "Ad format: TV spot",
+      "creator": "Mohamed Benziane",
+      "page": "https://unsplash.com/photos/three-old-vintage-televisions-stacked-vertically-in-a-dark-room-oG_Tv20f48o",
+      "position": "50% 40%"
+    },
+    "format-tutorial": {
+      "place": "Ad format: Tutorial",
+      "creator": "SwapnIl Dwivedi",
+      "page": "https://unsplash.com/photos/person-molding-vase-w46tRF64qNc"
+    },
+    "format-product-shot": {
+      "place": "Ad format: Product shot",
+      "creator": "Rae Wallis",
+      "page": "https://unsplash.com/photos/clear-glass-bottle-with-orange-liquid-6uNdAlvwf98",
+      "position": "50% 65%"
+    },
+    "genre-general": {
+      "place": "Genre: General",
+      "creator": "Harald Müller",
+      "page": "https://unsplash.com/photos/black-and-gray-electronic-device-ACAJGonG8rA"
+    },
+    "genre-action": {
+      "place": "Genre: Action",
+      "creator": "Erik Mclean",
+      "page": "https://unsplash.com/photos/silhouette-of-man-riding-motocross-dirt-bike-on-mid-air-during-sunset-Vm84dQdolOs",
+      "position": "50% 40%"
+    },
+    "genre-epic": {
+      "place": "Genre: Epic",
+      "creator": "Patti Black",
+      "page": "https://unsplash.com/photos/person-on-mountain-ridge-with-sunbeams-PHAEwjnN2us",
+      "position": "90% 50%"
+    },
+    "genre-drama": {
+      "place": "Genre: Drama",
+      "creator": "Sam Melchor",
+      "page": "https://unsplash.com/photos/a-window-with-a-plant-in-front-of-it-eYfusaPyqV0"
+    },
+    "genre-comedy": {
+      "place": "Genre: Comedy",
+      "creator": "Milo Bunnik",
+      "page": "https://unsplash.com/photos/green-banana-fruit-on-brown-wooden-table-4I_LKUwq3ac",
+      "position": "65% 50%"
+    },
+    "genre-horror": {
+      "place": "Genre: Horror",
+      "creator": "Bojun Liu",
+      "page": "https://unsplash.com/photos/a-house-in-the-middle-of-a-field-at-night-SXMYRgtBbq4",
+      "position": "60% 50%"
+    },
+    "genre-noir": {
+      "place": "Genre: Noir",
+      "creator": "Ronaldo Santos",
+      "page": "https://unsplash.com/photos/a-man-with-a-hat-standing-in-the-dark-qj6BRaLez-8",
+      "position": "80% 50%"
+    },
+    "edit-motion": {
+      "place": "Edit mode: Motion transfer",
+      "creator": "Ahmad Odeh",
+      "page": "https://unsplash.com/photos/time-lapse-photography-of-man-dancing-ckm1yAe6jhU",
+      "position": "70% 50%"
+    },
+    "edit-swap": {
+      "place": "Edit mode: Element swap",
+      "creator": "Nerfee Mirandilla",
+      "page": "https://unsplash.com/photos/bunch-of-oranges-on-gray-surface-V8-WiXIoYOU",
+      "position": "60% 50%"
     }
   },
   "clips": {
